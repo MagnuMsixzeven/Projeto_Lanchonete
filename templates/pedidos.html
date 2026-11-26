@@ -1,0 +1,178 @@
+{% extends 'base_admin.html' %}
+{% block title %}Pedidos{% endblock %}
+{% block page_title %}Pedidos{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="page-title">Pedidos</div>
+        <div class="page-subtitle">Todos os pedidos do sistema</div>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('modal-novo-pedido')">
+        <i class="fa-solid fa-plus"></i> Novo pedido
+    </button>
+</div>
+
+<!-- Filtros -->
+<div class="adm-card" style="margin-bottom:18px">
+    <form method="GET" style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end">
+        <div class="form-group" style="margin:0;flex:2;min-width:180px">
+            <label class="form-label">Buscar</label>
+            <input type="search" name="busca" class="form-control"
+                   value="{{ busca }}" placeholder="Codigo, cliente ou endereco">
+        </div>
+        <div class="form-group" style="margin:0;flex:1;min-width:120px">
+            <label class="form-label">Tipo</label>
+            <select name="tipo" class="form-control" onchange="this.form.submit()">
+                <option value="">Todos</option>
+                <option value="mesa"     {% if tipo=='mesa' %}selected{% endif %}>Mesa</option>
+                <option value="delivery" {% if tipo=='delivery' %}selected{% endif %}>Delivery</option>
+                <option value="balcao"   {% if tipo=='balcao' %}selected{% endif %}>Balcao</option>
+            </select>
+        </div>
+        <div class="form-group" style="margin:0;flex:1;min-width:120px">
+            <label class="form-label">Status</label>
+            <select name="status" class="form-control" onchange="this.form.submit()">
+                <option value="">Todos</option>
+                <option value="Aberto"    {% if status_filter=='Aberto' %}selected{% endif %}>Aberto</option>
+                <option value="Fechado"   {% if status_filter=='Fechado' %}selected{% endif %}>Fechado</option>
+                <option value="Cancelado" {% if status_filter=='Cancelado' %}selected{% endif %}>Cancelado</option>
+            </select>
+        </div>
+        <div class="form-group" style="margin:0;flex:1;min-width:120px">
+            <label class="form-label">Prioridade</label>
+            <select name="prioridade" class="form-control" onchange="this.form.submit()">
+                <option value="">Todas</option>
+                <option value="4" {% if prioridade=='4' %}selected{% endif %}>Urgente</option>
+                <option value="3" {% if prioridade=='3' %}selected{% endif %}>Alta</option>
+                <option value="2" {% if prioridade=='2' %}selected{% endif %}>Normal</option>
+                <option value="1" {% if prioridade=='1' %}selected{% endif %}>Baixa</option>
+            </select>
+        </div>
+        <div class="form-group" style="margin:0">
+            <label class="form-label">&nbsp;</label>
+            <a href="{{ url_for('pedidos') }}" class="btn btn-ghost">Limpar</a>
+        </div>
+    </form>
+</div>
+
+<!-- Lista -->
+<div class="adm-card">
+    {% if pedidos %}
+    <div class="table-wrap">
+        <table class="adm-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Tipo</th>
+                    <th>{% if request.args.get('tipo') == 'delivery' %}Cliente{% else %} Mesa {% endif %}</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Criado em</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for p in pedidos %}
+            <tr>
+                <td><strong>#{{ p.id }}</strong></td>
+                <td>
+                    {% if p.tipo=='mesa' %}<span class="adm-badge mesa">Mesa {{ p.mesa_num }}</span>
+                    {% elif p.tipo=='delivery' %}<span class="adm-badge delivery">Delivery</span>
+                    {% else %}<span class="adm-badge balcao">Balcao</span>{% endif %}
+                </td>
+                <td>{{ p.cliente_nome }}</td>
+                <td>R$ {{ fmt_brl(p.total) }}</td>
+                <td>
+                    {% if p.status=='Aberto' %}<span class="adm-badge open">Aberto</span>
+                    {% elif p.status=='Fechado' %}<span class="adm-badge closed">Fechado</span>
+                    {% elif p.status=='Cancelado' %}<span class="adm-badge cancel">Cancelado</span>
+                    {% else %}<span class="adm-badge prep">{{ p.status }}</span>{% endif %}
+                    {% if p.prioridade == 4 %}<span class="adm-badge cancel">Urgente</span>
+                    {% elif p.prioridade == 3 %}<span class="adm-badge open">Alta</span>{% endif %}
+                </td>
+                <td>{{ p.criado_em[:16] }}</td>
+                <td><a href="{{ url_for('ver_pedido', pid=p.id) }}" class="btn btn-ghost btn-xs">Ver</a></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-solid fa-receipt"></i>
+        <p>Nenhum pedido encontrado.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Modal novo pedido -->
+<div class="modal-overlay" id="modal-novo-pedido">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">Novo Pedido</span>
+            <button class="modal-close" onclick="closeModal('modal-novo-pedido')">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form method="POST" action="{{ url_for('novo_pedido') }}">
+            <div class="form-group">
+                <label class="form-label">Tipo</label>
+                <select name="tipo" class="form-control" id="tipo-select" onchange="toggleDelivery(this.value)">
+                    <option value="mesa">Mesa</option>
+                    <option value="delivery">Delivery</option>
+                    <option value="balcao">Balcao</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Nome do cliente</label>
+                <input type="text" name="cliente_nome" class="form-control" placeholder="Nome completo">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Telefone</label>
+                <input type="tel" name="telefone" class="form-control" maxlength="15" placeholder="(00) 00000-0000">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Prioridade</label>
+                <select name="prioridade" class="form-control">
+                    <option value="1">Baixa</option>
+                    <option value="2" selected>Normal</option>
+                    <option value="3">Alta</option>
+                    <option value="4">Urgente</option>
+                </select>
+            </div>
+            <div id="delivery-fields" style="display:none">
+                <div class="form-group">
+                    <label class="form-label">Endereco de entrega</label>
+                    <input type="text" name="endereco" class="form-control" placeholder="Rua, numero, bairro">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Taxa de entrega (R$)</label>
+                    <input type="number" name="taxa_entrega" class="form-control" step="0.01" min="0" value="0">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Observacao</label>
+                <textarea name="obs" class="form-control" placeholder="Alguma anotacao..."></textarea>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:16px">
+                <button type="button" class="btn btn-ghost" onclick="closeModal('modal-novo-pedido')">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Criar pedido</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function openModal(id)  { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+function toggleDelivery(v) {
+    document.getElementById('delivery-fields').style.display = (v==='delivery') ? 'block' : 'none';
+}
+document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if(e.target===m) m.classList.remove('active'); });
+});
+</script>
+{% endblock %}

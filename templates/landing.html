@@ -1,0 +1,1613 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ cfg.get('nome_restaurante','Sabor Chique da Silva') }} — {{ cfg.get('slogan','Sabor artesanal, feito na hora') }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ── Landing specific ──────────────────────────────────────────────── */
+:root {
+    --lp-primary: #c8922a;
+    --lp-accent:  #c25430;
+    --lp-bg:      #0d0b09;
+    --lp-text:    #f0ebe3;
+    --lp-sec:     #9a8a78;
+    --lp-card:    #141210;
+    --lp-border:  #2c2520;
+    --lp-glow:    rgba(200,146,42,.2);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 100vh;
+    margin: 0;
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--lp-bg);
+    color: var(--lp-text);
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+}
+a { color: inherit; text-decoration: none; }
+/* TOPBAR */
+.lp-topbar {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    height: 68px;
+    background: rgba(13,11,9,.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(44,37,32,.6);
+}
+.lp-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: -.3px;
+}
+.lp-brand-icon {
+    width: 38px; height: 38px;
+    background: linear-gradient(135deg,var(--lp-primary),var(--lp-accent));
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px; color: #fff;
+}
+.lp-nav { display: flex; flex-direction: row; align-items: center; gap: 28px; }
+.lp-nav a {
+    font-size: .87rem; font-weight: 500;
+    color: var(--lp-sec);
+    transition: color .2s;
+}
+.lp-nav a:hover { color: var(--lp-text); }
+.lp-nav .btn-cta {
+    background: linear-gradient(135deg,var(--lp-primary),var(--lp-accent));
+    color: #fff;
+    padding: 9px 20px;
+    border-radius: 8px;
+    font-size: .85rem; font-weight: 700;
+    transition: opacity .2s;
+}
+.lp-nav .btn-cta:hover { opacity: .88; color: #fff; }
+/* HERO */
+.lp-hero {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 24px 80px;
+    position: relative;
+    overflow: hidden;
+}
+.lp-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(ellipse 70% 50% at 50% 0%, rgba(200,146,42,.15) 0%, transparent 65%),
+        radial-gradient(ellipse 40% 30% at 80% 80%, rgba(194,84,48,.08) 0%, transparent 60%);
+}
+.lp-hero-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(200,146,42,.1);
+    border: 1px solid rgba(200,146,42,.25);
+    color: var(--lp-primary);
+    font-size: .78rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .1em;
+    padding: 6px 16px; border-radius: 20px;
+    margin-bottom: 28px;
+    position: relative;
+}
+.lp-hero h1 {
+    font-size: clamp(2.4rem, 6vw, 4.8rem);
+    font-weight: 900;
+    letter-spacing: -.04em;
+    line-height: 1.08;
+    margin-bottom: 20px;
+    position: relative;
+}
+.lp-hero h1 span {
+    background: linear-gradient(135deg,var(--lp-primary),var(--lp-accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.lp-hero p {
+    font-size: clamp(1rem, 2vw, 1.2rem);
+    color: var(--lp-sec);
+    max-width: 560px;
+    line-height: 1.7;
+    margin-bottom: 40px;
+    position: relative;
+}
+.lp-hero-ctas {
+    display: flex;
+    gap: 14px;
+    justify-content: center;
+    flex-wrap: wrap;
+    position: relative;
+}
+.btn-lp-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: linear-gradient(135deg,var(--lp-primary),var(--lp-accent));
+    color: #fff; font-weight: 700; font-size: .95rem;
+    padding: 14px 28px; border-radius: 10px;
+    transition: opacity .2s, transform .15s;
+}
+.btn-lp-primary:hover { opacity: .9; transform: translateY(-2px); }
+.btn-lp-outline {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent;
+    color: var(--lp-text); font-weight: 600; font-size: .95rem;
+    padding: 14px 28px; border-radius: 10px;
+    border: 1px solid var(--lp-border);
+    transition: border-color .2s, transform .15s;
+}
+.btn-lp-outline:hover { border-color: var(--lp-primary); transform: translateY(-2px); }
+/* SECTIONS */
+.lp-section {
+    padding: 88px 24px;
+    max-width: 1160px;
+    margin: 0 auto;
+}
+.lp-section-label {
+    font-size: .75rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .12em;
+    color: var(--lp-primary); margin-bottom: 12px;
+}
+.lp-section-title {
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 800; letter-spacing: -.04em;
+    margin-bottom: 14px;
+}
+.lp-section-sub {
+    font-size: 1rem; color: var(--lp-sec);
+    max-width: 520px; line-height: 1.7;
+    margin-bottom: 48px;
+}
+/* SOBRE */
+.sobre-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+}
+.sobre-features {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin-top: 32px;
+}
+.sobre-feature {
+    display: flex; align-items: flex-start; gap: 14px;
+    background: var(--lp-card);
+    border: 1px solid var(--lp-border);
+    border-radius: 12px;
+    padding: 16px 18px;
+}
+.sobre-feature-icon {
+    width: 40px; height: 40px; flex-shrink: 0;
+    background: rgba(200,146,42,.1);
+    color: var(--lp-primary);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+}
+.sobre-feature h4 { font-size: .9rem; font-weight: 700; margin-bottom: 3px; }
+.sobre-feature p  { font-size: .78rem; color: var(--lp-sec); line-height: 1.5; }
+.sobre-img-block {
+    background: linear-gradient(135deg,rgba(200,146,42,.08),rgba(194,84,48,.06));
+    border: 1px solid var(--lp-border);
+    border-radius: 20px;
+    aspect-ratio: 4/3;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 12px;
+}
+.sobre-img-block i { font-size: 4rem; color: var(--lp-primary); opacity: .5; }
+.sobre-img-block span { font-size: .85rem; color: var(--lp-sec); }
+/* CARDAPIO DESTAQUE */
+.lp-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px,1fr));
+    gap: 16px;
+}
+.lp-menu-card {
+    background: var(--lp-card);
+    border: 1px solid var(--lp-border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: border-color .2s, transform .2s;
+}
+.lp-menu-card:hover { border-color: rgba(200,146,42,.4); transform: translateY(-3px); }
+.lp-menu-photo {
+    width: 100%; aspect-ratio: 4/3;
+    background: linear-gradient(135deg,rgba(200,146,42,.07),rgba(194,84,48,.05));
+    border-bottom: 1px solid var(--lp-border);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 6px;
+    color: rgba(154,138,120,.35);
+}
+.lp-menu-photo i { font-size: 2.2rem; }
+.lp-menu-photo span { font-size: .62rem; letter-spacing: .07em; text-transform: uppercase; }
+.lp-menu-body { padding: 18px; }
+.lp-menu-cat {
+    font-size: .68rem; font-weight: 700;
+    text-transform: uppercase; letter-spacing: .08em;
+    color: var(--lp-primary); margin-bottom: 8px;
+}
+.lp-menu-name { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+.lp-menu-desc { font-size: .78rem; color: var(--lp-sec); line-height: 1.5; margin-bottom: 14px; }
+.lp-menu-price { font-size: 1.15rem; font-weight: 800; color: var(--lp-primary); }
+/* PAGAMENTO */
+.pagamento-section {
+    background: linear-gradient(135deg,rgba(200,146,42,.05),rgba(194,84,48,.04));
+    border-top: 1px solid var(--lp-border);
+    border-bottom: 1px solid var(--lp-border);
+}
+.pagamento-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px,1fr));
+    gap: 20px;
+}
+.pagamento-card {
+    background: var(--lp-card);
+    border: 1px solid var(--lp-border);
+    border-radius: 16px;
+    padding: 28px 22px;
+    text-align: center;
+    transition: border-color .2s;
+}
+.pagamento-card:hover { border-color: rgba(200,146,42,.35); }
+.pagamento-icon {
+    width: 56px; height: 56px;
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    margin: 0 auto 16px;
+}
+.pagamento-card.pix   .pagamento-icon { background: rgba(63,167,107,.1); color: #3fa76b; }
+.pagamento-card.debito .pagamento-icon { background: rgba(74,144,196,.1); color: #4a90c4; }
+.pagamento-card.credito .pagamento-icon { background: rgba(200,146,42,.1); color: var(--lp-primary); }
+.pagamento-card.dinheiro .pagamento-icon { background: rgba(212,151,58,.1); color: #d4973a; }
+.pagamento-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 6px; }
+.pagamento-card p  { font-size: .8rem; color: var(--lp-sec); line-height: 1.5; }
+.pix-key-display {
+    display: inline-block;
+    background: rgba(63,167,107,.08);
+    border: 1px solid rgba(63,167,107,.2);
+    color: #3fa76b;
+    font-size: .8rem; font-weight: 700;
+    padding: 5px 12px; border-radius: 6px;
+    margin-top: 10px;
+    cursor: pointer;
+    transition: background .2s;
+}
+.pix-key-display:hover { background: rgba(63,167,107,.15); }
+/* COMO PEDIR */
+.steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+    gap: 20px;
+}
+.step-card {
+    background: var(--lp-card);
+    border: 1px solid var(--lp-border);
+    border-radius: 16px;
+    padding: 28px 22px;
+    position: relative;
+    text-align: center;
+}
+.step-num {
+    font-size: 2.8rem; font-weight: 900;
+    color: rgba(200,146,42,.15);
+    line-height: 1;
+    margin-bottom: 12px;
+}
+.step-card h4 { font-size: .95rem; font-weight: 700; margin-bottom: 6px; }
+.step-card p  { font-size: .8rem; color: var(--lp-sec); line-height: 1.5; }
+/* CONTATO */
+.contato-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+}
+.contato-info { display: flex; flex-direction: column; gap: 14px; }
+.contato-item {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--lp-card);
+    border: 1px solid var(--lp-border);
+    border-radius: 12px;
+    padding: 16px 18px;
+}
+.contato-item i {
+    width: 36px; height: 36px;
+    background: rgba(200,146,42,.1);
+    color: var(--lp-primary);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+}
+.contato-item span { font-size: .87rem; color: var(--lp-sec); display: block; font-size: .7rem; margin-bottom: 2px; }
+.contato-item strong { font-size: .9rem; }
+.wpp-btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: #25d366;
+    color: #fff; font-weight: 700; font-size: .95rem;
+    padding: 14px 24px; border-radius: 10px;
+    margin-top: 8px;
+    transition: opacity .2s;
+}
+.wpp-btn:hover { opacity: .88; }
+.horario-card {
+    background: var(--lp-card);
+    border: 1px solid var(--lp-border);
+    border-radius: 16px;
+    padding: 28px;
+}
+.horario-card h3 { font-size: .95rem; font-weight: 700; margin-bottom: 16px; }
+.horario-row {
+    display: flex; justify-content: space-between;
+    padding: 9px 0;
+    border-bottom: 1px solid rgba(44,37,32,.5);
+    font-size: .85rem;
+}
+.horario-row:last-child { border-bottom: none; }
+.horario-row span { color: var(--lp-sec); }
+.horario-row strong { color: var(--lp-primary); }
+/* FOOTER */
+.lp-footer {
+    border-top: 1px solid var(--lp-border);
+    padding: 36px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    font-size: .78rem;
+    color: var(--lp-sec);
+}
+.lp-footer a { color: var(--lp-primary); }
+/* TOAST */
+.toast {
+    position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%);
+    background: #3fa76b; color: #fff;
+    padding: 11px 24px; border-radius: 8px;
+    font-size: .85rem; font-weight: 600;
+    opacity: 0; transition: opacity .3s;
+    pointer-events: none; z-index: 9999;
+}
+.toast.show { opacity: 1; }
+/* Responsive */
+@media (max-width: 768px) {
+    .lp-topbar { padding: 0 20px; }
+    .lp-nav a:not(.btn-cta) { display: none; }
+    .sobre-grid, .contato-grid { grid-template-columns: 1fr; }
+    .lp-section { padding: 60px 20px; }
+}
+</style>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=Manrope:wght@400;500;600;700&family=Special+Elite&display=swap');
+
+:root {
+    --lp-primary: #aa7a35;
+    --lp-accent: #214f39;
+    --lp-bg: #f7f4ec;
+    --lp-text: #183127;
+    --lp-sec: #69766e;
+    --lp-card: #fffdf8;
+    --lp-border: #e5e0d3;
+}
+
+body {
+    background: var(--lp-bg) !important;
+    color: var(--lp-text) !important;
+    font-family: 'Manrope', sans-serif !important;
+}
+
+.lp-topbar {
+    height: 76px;
+    padding: 0 5.5%;
+    background: rgba(247,244,236,.96);
+    border-bottom: 1px solid var(--lp-border);
+}
+
+.lp-brand {
+    color: var(--lp-text);
+    font-family: 'Bowlby One SC', sans-serif;
+    font-size: 1.45rem;
+    letter-spacing: .01em;
+}
+
+.lp-brand-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--lp-accent);
+}
+
+.lp-nav { gap: 28px; }
+.lp-nav a { color: #5f6d64; font-size: .78rem; }
+.lp-nav a:hover { color: var(--lp-accent); }
+.lp-nav .btn-cta {
+    min-width: 112px;
+    text-align: center;
+    background: var(--lp-accent);
+    border-radius: 2px;
+    color: #fff;
+}
+
+.lp-hero {
+    min-height: 680px;
+    align-items: flex-start;
+    justify-content: center;
+    text-align: left;
+    padding: 150px 5.5% 90px;
+    background:
+        linear-gradient(90deg, var(--lp-bg) 0 58%, #183127 58% 100%);
+}
+
+.lp-hero::before {
+    inset: 76px 0 0 58%;
+    background:
+        radial-gradient(circle at 58% 45%, rgba(255,255,255,.12) 0 3%, transparent 3.5%),
+        radial-gradient(circle at 50% 50%, rgba(230,191,118,.12), transparent 42%);
+}
+
+.lp-hero-eyebrow {
+    background: transparent;
+    border: 0;
+    border-left: 2px solid var(--lp-primary);
+    border-radius: 0;
+    padding: 4px 0 4px 12px;
+    color: #9a7134;
+}
+
+.lp-hero h1 {
+    max-width: 720px;
+    color: var(--lp-text);
+    font-family: 'Bowlby One SC', sans-serif;
+    font-size: clamp(4rem, 7.2vw, 6.9rem);
+    font-weight: 600;
+    line-height: .88;
+    letter-spacing: -.045em;
+}
+
+.lp-hero h1 span {
+    display: block;
+    margin-top: 12px;
+    color: var(--lp-primary);
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    font-size: .72em;
+    font-style: italic;
+    font-weight: 500;
+}
+
+.lp-hero p {
+    max-width: 560px;
+    color: #69766e;
+    font-size: .95rem;
+}
+
+.lp-hero-ctas {
+    justify-content: flex-start;
+}
+
+.btn-lp-primary,
+.btn-lp-outline {
+    border-radius: 2px;
+}
+
+.btn-lp-primary {
+    background: var(--lp-accent);
+}
+
+.btn-lp-outline {
+    color: var(--lp-text);
+    border: 1px solid #d7d1c2;
+}
+
+.lp-section {
+    max-width: 1180px;
+    padding: 92px 24px;
+}
+
+.lp-section-label {
+    color: #9a7134;
+    letter-spacing: .16em;
+}
+
+.lp-section-title {
+    color: var(--lp-text);
+    font-family: 'Bowlby One SC', sans-serif;
+    font-size: clamp(2.7rem, 5vw, 4.4rem);
+    font-weight: 600;
+    letter-spacing: -.035em;
+}
+
+.lp-section-sub { color: var(--lp-sec); }
+
+.sobre-grid {
+    grid-template-columns: 1.05fr .95fr;
+    gap: 72px;
+}
+
+.sobre-features { gap: 0; border-top: 1px solid var(--lp-border); }
+.sobre-feature {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--lp-border);
+    border-radius: 0;
+    padding: 18px 0;
+}
+.sobre-feature-icon {
+    background: #edf0e8;
+    border-radius: 50%;
+    color: var(--lp-accent);
+}
+.sobre-img-block {
+    position: relative;
+    aspect-ratio: 3/4;
+    border: 0;
+    border-radius: 50% 50% 8px 8px;
+    background:
+        linear-gradient(160deg, rgba(255,255,255,.04), rgba(255,255,255,.16)),
+        #1d4634;
+    box-shadow: 24px 24px 0 #e9e3d4;
+}
+.sobre-img-block i { color: #d9b46b; opacity: .8; }
+.sobre-img-block span { color: #d8dfd7; }
+
+#cardapio {
+    background: #eeeadf !important;
+    border: 0 !important;
+}
+.lp-menu-grid { grid-template-columns: repeat(3, 1fr); }
+.lp-menu-card {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #d7d1c2;
+    border-radius: 0;
+}
+.lp-menu-card:hover { border-color: #bfa15d; transform: none; }
+.lp-menu-photo {
+    background: #dfe5da;
+    border: 0;
+    border-radius: 2px;
+}
+.lp-menu-body { padding: 18px 0 22px; }
+.lp-menu-cat { color: #9a7134; }
+.lp-menu-name { font-family: 'Bowlby One SC', sans-serif; font-size: 1.35rem; }
+.lp-menu-price { color: var(--lp-accent); }
+
+.steps-grid { grid-template-columns: repeat(4, 1fr); gap: 0; }
+.step-card {
+    border: 0;
+    border-right: 1px solid var(--lp-border);
+    border-radius: 0;
+    background: transparent;
+    text-align: left;
+}
+.step-card:last-child { border-right: 0; }
+.step-num { color: #c6b98f; }
+.step-card h4 { font-family: 'Bowlby One SC', sans-serif; font-size: 1.35rem; }
+
+.pagamento-section {
+    background: #183127;
+    border: 0;
+}
+.pagamento-section .lp-section-label { color: #d7b978; }
+.pagamento-section .lp-section-title { color: #fffaf0; }
+.pagamento-section .lp-section-sub { color: #aeb9b1; }
+.pagamento-grid { grid-template-columns: repeat(4, 1fr); }
+.pagamento-card {
+    background: rgba(255,255,255,.04);
+    border: 1px solid rgba(255,255,255,.1);
+    border-radius: 2px;
+}
+.pagamento-card h3 { color: #fffaf0; }
+.pagamento-card p { color: #abb8af; }
+
+.contato-item,
+.horario-card {
+    background: var(--lp-card);
+    border: 1px solid var(--lp-border);
+    border-radius: 2px;
+}
+.contato-item i { border-radius: 50%; }
+.lp-footer {
+    background: #183127;
+    border: 0;
+    color: #aeb9b1;
+}
+
+@media (max-width: 900px) {
+    .lp-hero {
+        min-height: 620px;
+        background: var(--lp-bg);
+        padding-top: 130px;
+    }
+    .lp-hero::before { display: none; }
+    .lp-menu-grid { grid-template-columns: repeat(2, 1fr); }
+    .pagamento-grid { grid-template-columns: repeat(2, 1fr); }
+    .steps-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+    .lp-topbar { height: 68px; padding: 0 20px; }
+    .lp-brand { font-size: 1.2rem; }
+    .lp-brand-icon { width: 38px; height: 38px; }
+    .lp-nav { gap: 8px; }
+    .lp-nav a:not(.btn-cta) { display: none; }
+    .lp-nav .btn-cta { min-width: 92px; padding: 8px 12px; }
+    .lp-hero { min-height: 560px; padding: 130px 20px 70px; }
+    .lp-hero h1 { font-size: 3.8rem; }
+    .lp-hero p { font-size: .88rem; }
+    .lp-hero-ctas { width: 100%; }
+    .lp-hero-ctas a { width: 100%; justify-content: center; }
+    .lp-section { padding: 70px 20px; }
+    .sobre-grid, .contato-grid { grid-template-columns: 1fr; gap: 42px; }
+    .sobre-img-block { max-height: 480px; }
+    .lp-menu-grid, .pagamento-grid, .steps-grid { grid-template-columns: 1fr; }
+    .step-card { border-right: 0; border-bottom: 1px solid var(--lp-border); }
+}
+</style>
+<style>
+.lp-hero {
+    min-height: 660px;
+    background:
+        linear-gradient(90deg, #f7f4ec 0%, #f7f4ec 54%, rgba(24,49,39,.18) 54%, rgba(24,49,39,.18) 100%);
+}
+
+.lp-hero::before {
+    inset: 76px 0 0 54%;
+    background:
+        linear-gradient(90deg, rgba(247,244,236,.20), rgba(24,49,39,.08)),
+        url('https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1200&q=85') center/cover no-repeat;
+    filter: saturate(.78);
+}
+
+.lp-hero::after {
+    content: '';
+    position: absolute;
+    left: 54%;
+    bottom: 7%;
+    width: 46%;
+    height: 1px;
+    background: rgba(215,190,137,.58);
+}
+
+.lp-hero h1 {
+    max-width: 580px;
+    font-size: clamp(3.8rem, 5.8vw, 5.6rem);
+    line-height: .92;
+    white-space: normal;
+}
+
+.lp-hero h1 span {
+    max-width: 570px;
+    font-size: .68em;
+    line-height: 1.05;
+}
+
+.lp-hero p {
+    max-width: 520px;
+    line-height: 1.75;
+}
+
+.lp-hero-ctas {
+    max-width: 520px;
+    flex-wrap: nowrap;
+    gap: 10px;
+}
+
+.lp-hero-ctas .btn-lp-primary,
+.lp-hero-ctas .btn-lp-outline {
+    min-height: 52px;
+    white-space: nowrap;
+}
+
+.lp-hero > * {
+    position: relative;
+    z-index: 2;
+}
+
+.lp-hero h1,
+.lp-hero h1 span,
+.lp-hero p,
+.lp-hero-eyebrow,
+.lp-hero-ctas {
+    max-width: 440px;
+}
+
+.lp-hero h1 {
+    font-size: clamp(3.4rem, 5.2vw, 5.2rem);
+}
+
+.lp-hero h1 span {
+    max-width: 440px;
+}
+
+.lp-hero p {
+    width: 440px;
+    overflow-wrap: break-word;
+}
+
+.lp-hero-ctas {
+    width: 440px;
+}
+
+.lp-hero::before {
+    z-index: 1;
+}
+
+.lp-hero-art {
+    position: absolute;
+    z-index: 3;
+    right: 5%;
+    top: 50%;
+    width: 39%;
+    height: 430px;
+    transform: translateY(-43%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: visible;
+}
+
+.lp-delivery-orbit {
+    position: absolute;
+    border: 1px solid rgba(215,190,137,.30);
+    border-radius: 50%;
+    pointer-events: none;
+}
+
+.lp-delivery-orbit-one {
+    width: 310px;
+    height: 310px;
+}
+
+.lp-delivery-orbit-two {
+    width: 390px;
+    height: 390px;
+    border-color: rgba(255,255,255,.08);
+}
+
+.lp-delivery-card {
+    position: relative;
+    width: 300px;
+    min-height: 300px;
+    border-radius: 150px 150px 18px 18px;
+    background:
+        linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02)),
+        #1a4634;
+    border: 1px solid rgba(215,190,137,.34);
+    box-shadow: 0 28px 70px rgba(6,29,19,.28);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 34px 28px 28px;
+    text-align: center;
+}
+
+.lp-delivery-icon {
+    position: absolute;
+    top: 72px;
+    width: 78px;
+    height: 78px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #d7be89;
+    color: #183127;
+    font-size: 31px;
+    box-shadow: 0 12px 28px rgba(215,190,137,.18);
+}
+
+.lp-delivery-copy {
+    display: grid;
+    gap: 5px;
+    margin-bottom: 20px;
+}
+
+.lp-delivery-copy span {
+    color: #b9c8bf;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.lp-delivery-copy strong {
+    color: #fffaf0;
+    font-family: 'Bowlby One SC', sans-serif;
+    font-size: 25px;
+    font-weight: 600;
+}
+
+.lp-delivery-time {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-top: 1px solid rgba(255,255,255,.10);
+}
+
+.lp-delivery-time small {
+    color: #abb8af;
+    font-size: 11px;
+}
+
+.lp-delivery-time strong {
+    color: #d7be89;
+    font-size: 13px;
+}
+
+.toast {
+    display: none;
+}
+
+.toast.show {
+    display: block;
+}
+
+.lp-topbar {
+    background: #f7f4ec !important;
+    border-bottom: 1px solid #e5e0d3;
+}
+
+.sobre-img-block {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    justify-self: end;
+    aspect-ratio: 4/5;
+    border: 1px solid rgba(170,122,53,.24);
+    border-radius: 220px 220px 12px 12px;
+    background:
+        radial-gradient(circle at 50% 24%, rgba(215,190,137,.15), transparent 16%),
+        linear-gradient(145deg, #16382b 0%, #214f39 100%);
+    box-shadow: 18px 18px 0 #e9e3d4;
+}
+
+.sobre-delivery-orbit {
+    position: absolute;
+    width: 260px;
+    height: 260px;
+    border: 1px solid rgba(215,190,137,.22);
+    border-radius: 50%;
+    top: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+.sobre-delivery-icon {
+    position: absolute;
+    top: 92px;
+    left: 50%;
+    width: 82px;
+    height: 82px;
+    transform: translateX(-50%);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: #d7be89;
+    color: #183127;
+    font-size: 32px;
+    box-shadow: 0 16px 36px rgba(7,28,18,.24);
+}
+
+.sobre-delivery-icon svg {
+    width: 48px;
+    height: 48px;
+    display: block;
+}
+
+.sobre-delivery-copy {
+    position: absolute;
+    left: 28px;
+    right: 28px;
+    bottom: 92px;
+    display: grid;
+    gap: 6px;
+    text-align: center;
+}
+
+.sobre-delivery-copy span {
+    color: #b9c8bf;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.sobre-delivery-copy strong {
+    color: #fffaf0;
+    font-family: 'Bowlby One SC', sans-serif;
+    font-size: 28px;
+    font-weight: 600;
+}
+
+.sobre-delivery-time {
+    position: absolute;
+    left: 28px;
+    right: 28px;
+    bottom: 26px;
+    min-height: 48px;
+    border-top: 1px solid rgba(255,255,255,.12);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    color: #abb8af;
+    font-size: 11px;
+}
+
+.sobre-delivery-time strong {
+    color: #d7be89;
+    font-size: 13px;
+}
+
+.lp-brand {
+    color: #183127 !important;
+}
+
+.lp-nav a {
+    color: #69766e;
+}
+
+.lp-nav .btn-cta {
+    color: #fff;
+    background: #214f39;
+}
+
+@media (max-width: 900px) {
+    .lp-hero {
+        min-height: 620px;
+        background: #f7f4ec;
+    }
+
+    .lp-hero-art {
+        display: none;
+    }
+
+    .lp-hero::before {
+        inset: auto 20px 20px auto;
+        width: 38%;
+        height: 220px;
+        border-radius: 220px 220px 8px 8px;
+        opacity: .22;
+    }
+
+    .lp-hero::after {
+        display: none;
+    }
+}
+
+@media (max-width: 640px) {
+    .lp-hero {
+        min-height: 600px;
+        align-items: flex-start;
+        padding: 120px 20px 60px;
+    }
+
+    .lp-hero::before {
+        display: block;
+        inset: auto -40px -110px auto;
+        width: 250px;
+        height: 250px;
+        border-radius: 50%;
+        opacity: .16;
+    }
+
+    .lp-hero h1 {
+        max-width: 100%;
+        font-size: 3.25rem;
+    }
+
+    .lp-hero p {
+        max-width: 100%;
+    }
+
+    .lp-hero-ctas {
+        width: 100%;
+        max-width: 100%;
+        flex-direction: column;
+    }
+
+    .lp-hero-ctas a {
+        width: 100%;
+    }
+}
+
+:root {
+    --lp-primary: #c76b2a;
+    --lp-accent: #a33f24;
+    --lp-bg: #fff7eb;
+    --lp-text: #352319;
+    --lp-sec: #776452;
+    --lp-card: #fffaf1;
+    --lp-border: #e6d3b9;
+    --lp-glow: rgba(199, 107, 42, .16);
+}
+
+.lp-topbar {
+    background: rgba(255, 247, 235, .97) !important;
+    border-color: var(--lp-border);
+}
+
+.lp-brand {
+    color: var(--lp-text) !important;
+}
+
+.lp-brand-icon {
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--lp-primary), var(--lp-accent));
+}
+
+.lp-nav a {
+    color: var(--lp-sec);
+}
+
+.lp-nav .btn-cta {
+    color: #fff;
+    background: var(--lp-accent);
+}
+
+.lp-hero {
+    background: linear-gradient(90deg, var(--lp-bg) 0 54%, #402819 54% 100%);
+}
+
+.lp-hero::before {
+    background:
+        linear-gradient(90deg, rgba(255, 247, 235, .08), rgba(64, 40, 25, .08)),
+        url('https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1200&q=85') center/cover no-repeat;
+    filter: saturate(.9);
+}
+
+.lp-hero-eyebrow,
+.lp-section-label,
+.lp-menu-cat {
+    color: var(--lp-primary);
+}
+
+.lp-hero h1 {
+    color: var(--lp-text);
+}
+
+.lp-hero h1 span {
+    color: var(--lp-primary);
+    background: none;
+    -webkit-text-fill-color: currentColor;
+}
+
+.lp-hero p,
+.lp-section-sub {
+    color: var(--lp-sec);
+}
+
+.btn-lp-primary {
+    background: var(--lp-accent);
+}
+
+.btn-lp-outline {
+    color: var(--lp-text);
+    border-color: var(--lp-border);
+}
+
+.lp-section-title,
+.lp-menu-name,
+.step-card h4 {
+    color: var(--lp-text);
+}
+
+.sobre-feature-icon {
+    background: #f3e4d0;
+    color: var(--lp-accent);
+}
+
+.sobre-img-block {
+    border-color: rgba(163, 63, 36, .3);
+    background:
+        radial-gradient(circle at 50% 24%, rgba(232, 161, 82, .18), transparent 16%),
+        linear-gradient(145deg, #55351f 0%, #382319 100%);
+    box-shadow: 18px 18px 0 #ead9c2;
+}
+
+.sobre-img-block i {
+    color: #e8a152;
+}
+
+.sobre-img-block span {
+    color: #f3dfc5;
+}
+
+.lp-delivery-card {
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02)),
+        #432a1b;
+}
+
+.lp-delivery-icon,
+.sobre-delivery-icon {
+    background: #e8a152;
+    color: #3a2418;
+}
+
+.lp-delivery-copy span,
+.sobre-delivery-copy span {
+    color: #dbc3a6;
+}
+
+.lp-delivery-copy strong,
+.sobre-delivery-copy strong {
+    color: #fff7eb;
+}
+
+.lp-delivery-time strong,
+.sobre-delivery-time strong {
+    color: #e8a152;
+}
+
+.lp-menu-photo {
+    background: #ead9c2;
+    border-color: var(--lp-border);
+}
+
+.lp-menu-price {
+    color: var(--lp-accent);
+}
+
+#cardapio {
+    background: #f3e7d5 !important;
+}
+
+.step-num {
+    color: #c99a63;
+}
+
+.pagamento-section,
+.lp-footer {
+    background: #382319;
+}
+
+.lp-brand,
+.lp-hero h1,
+.lp-section-title,
+.lp-menu-name,
+.step-card h4 {
+    font-family: 'Bowlby One SC', sans-serif;
+}
+
+.lp-hero-eyebrow,
+.lp-section-label,
+.lp-menu-cat {
+    font-family: 'Special Elite', monospace;
+}
+
+.lp-hero h1 span {
+    font-family: 'Special Elite', monospace;
+    font-style: normal;
+    letter-spacing: 0;
+}
+
+@media (max-width: 640px) {
+    .lp-brand {
+        gap: 8px;
+        font-size: .82rem;
+        white-space: nowrap;
+    }
+
+    .lp-brand-icon {
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
+    }
+}
+
+.pagamento-section .lp-section-label {
+    color: #e8a152;
+}
+
+.pagamento-section .lp-section-title {
+    color: #fff7eb;
+}
+
+.pagamento-section .lp-section-sub,
+.pagamento-card p,
+.lp-footer {
+    color: #d3bea4;
+}
+
+.horario-card,
+.contato-item {
+    background: var(--lp-card);
+    border-color: var(--lp-border);
+}
+
+.horario-card h3,
+.contato-item strong {
+    color: var(--lp-text);
+}
+
+@media (max-width: 900px) {
+    .lp-hero {
+        background: var(--lp-bg);
+    }
+
+    .lp-hero::before {
+        display: block;
+        inset: auto 20px 20px auto;
+        width: 38%;
+        height: 220px;
+        opacity: .2;
+    }
+}
+
+@media (max-width: 640px) {
+    .lp-hero::before {
+        inset: auto -40px -110px auto;
+        width: 250px;
+        height: 250px;
+        border-radius: 50%;
+        opacity: .16;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<header class="lp-topbar">
+    <div class="lp-brand">
+        <div class="lp-brand-icon"><i class="fa-solid fa-utensils"></i></div>
+        {{ cfg.get('nome_restaurante','Sabor Chique da Silva') }}
+    </div>
+    <nav class="lp-nav">
+        <a href="#sobre">Sobre</a>
+        <a href="#cardapio">Cardapio</a>
+        <a href="#pagamento">Pagamento</a>
+        <a href="#contato">Contato</a>
+        <a href="{{ url_for('delivery') }}" style="color:var(--lp-primary);font-weight:700">Delivery</a>
+        <a href="{{ url_for('login') }}" class="btn-cta">
+            <i class="fa-solid fa-lock" style="font-size:.8rem"></i> Painel
+        </a>
+    </nav>
+</header>
+
+<!-- HERO -->
+<section class="lp-hero" id="inicio">
+    <div class="lp-hero-eyebrow">
+        <i class="fa-solid fa-star" style="font-size:.7rem"></i>
+        Lanchonete artesanal
+    </div>
+    <h1>
+        {{ cfg.get('nome_restaurante','Sabor Chique da Silva') }}<br>
+        <span>{{ cfg.get('slogan','Sabor artesanal, feito na hora') }}</span>
+    </h1>
+    <p>
+        Lanches preparados na hora, ingredientes frescos e combinacoes feitas com capricho.
+        Sabor artesanal, do primeiro ao ultimo pedaco.
+    </p>
+    <div class="lp-hero-ctas">
+        <a href="{{ url_for('delivery') }}" class="btn-lp-primary">
+            <i class="fa-solid fa-motorcycle"></i> Pedir delivery
+        </a>
+        <a href="#cardapio" class="btn-lp-outline">
+            <i class="fa-solid fa-book-open"></i> Ver cardapio
+        </a>
+    </div>
+</section>
+
+<!-- SOBRE -->
+<section id="sobre">
+    <div class="lp-section">
+        <div class="sobre-grid">
+            <div>
+                <div class="lp-section-label">Quem somos</div>
+                <h2 class="lp-section-title">Lanchonete artesanal, feita na hora</h2>
+                <p class="lp-section-sub" style="margin-bottom:0">
+                    Acreditamos que um bom lanche comeca com ingredientes frescos, cuidado no preparo
+                    e boas combinacoes. Caprichamos em cada pedido para servir comida saborosa e feita
+                    com carinho.
+                </p>
+                <div class="sobre-features">
+                    <div class="sobre-feature">
+                        <div class="sobre-feature-icon"><i class="fa-solid fa-seedling"></i></div>
+                        <div>
+                            <h4>Ingredientes frescos</h4>
+                            <p>Selecionamos ingredientes frescos e de qualidade para cada pedido.</p>
+                        </div>
+                    </div>
+                    <div class="sobre-feature">
+                        <div class="sobre-feature-icon"><i class="fa-solid fa-hat-chef"></i></div>
+                        <div>
+                            <h4>Preparo artesanal</h4>
+                            <p>Preparamos cada lanche na hora, com atencao aos detalhes e muito capricho.</p>
+                        </div>
+                    </div>
+                    <div class="sobre-feature">
+                        <div class="sobre-feature-icon"><i class="fa-solid fa-heart"></i></div>
+                        <div>
+                            <h4>Feito para compartilhar</h4>
+                            <p>Atendimento acolhedor, porcoes generosas e delivery para aproveitar onde quiser.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="sobre-img-block">
+                <div class="sobre-delivery-orbit"></div>
+                <div class="sobre-delivery-icon" aria-label="Motociclista de delivery">
+                    <svg viewBox="0 0 64 64" role="img" aria-hidden="true">
+                        <circle cx="15" cy="49" r="8" fill="none" stroke="#183127" stroke-width="4"/>
+                        <circle cx="49" cy="49" r="8" fill="none" stroke="#183127" stroke-width="4"/>
+                        <path d="M15 49h10l7-15h11l6 15M32 34l-6 15M20 49h29M39 34l10-7" fill="none" stroke="#183127" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                        <path d="M39 17h12l3 10H42z" fill="#183127"/>
+                        <path d="M35 27c0-5 3-8 8-8h7v8H35z" fill="#183127"/>
+                        <path d="M35 27c-4 1-7 4-9 8" fill="none" stroke="#183127" stroke-width="4" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <div class="sobre-delivery-copy">
+                    <span>Em qualquer lugar</span>
+                    <strong>Delivery artesanal</strong>
+                </div>
+                <div class="sobre-delivery-time">
+                    <span>Entrega em</span>
+                    <strong>30–45 min</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CARDAPIO DESTAQUE -->
+{% if destaques %}
+<section id="cardapio" style="background:var(--lp-card);border-top:1px solid var(--lp-border);border-bottom:1px solid var(--lp-border)">
+    <div class="lp-section">
+        <div class="lp-section-label">Cardapio</div>
+        <h2 class="lp-section-title">Destaques da casa</h2>
+        <p class="lp-section-sub">Os preferidos dos nossos clientes, cuidadosamente preparados todos os dias.</p>
+
+        <div class="lp-menu-grid">
+            {% for item in destaques %}
+            <div class="lp-menu-card">
+                <div class="lp-menu-photo">
+                    <i class="fa-solid fa-camera"></i>
+                    <span>Foto do prato</span>
+                </div>
+                <div class="lp-menu-body">
+                    <div class="lp-menu-cat">{{ item.cat_nome }}</div>
+                    <div class="lp-menu-name">{{ item.nome }}</div>
+                    {% if item.descricao %}
+                    <div class="lp-menu-desc">{{ item.descricao }}</div>
+                    {% endif %}
+                    <div class="lp-menu-price">R$ {{ fmt_brl(item.preco) }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div style="text-align:center;margin-top:36px">
+            <a href="{{ url_for('cardapio_publico') }}" class="btn-lp-outline">
+                <i class="fa-solid fa-list"></i> Ver cardapio completo
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- COMO PEDIR -->
+<section id="como-pedir">
+    <div class="lp-section">
+        <div class="lp-section-label">Como funciona</div>
+        <h2 class="lp-section-title">Peca de forma simples</h2>
+        <p class="lp-section-sub">Atendemos presencialmente e por delivery. Processo rapido e facil.</p>
+
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-num">01</div>
+                <h4>Escolha seu lanche</h4>
+                <p>Confira o cardapio e escolha seu sabor favorito.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">02</div>
+                <h4>Faca o pedido</h4>
+                <p>Peca no salao, no balcao ou escolha o delivery.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">03</div>
+                <h4>Nossa cozinha prepara</h4>
+                <p>Tudo preparado na hora, com ingredientes frescos e muito cuidado.</p>
+            </div>
+            <div class="step-card">
+                <div class="step-num">04</div>
+                <h4>Pague com facilidade</h4>
+                <p>PIX, cartao de debito ou credito. Parcele em ate 3x sem juros.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- PAGAMENTO -->
+<section id="pagamento" class="pagamento-section">
+    <div class="lp-section">
+        <div class="lp-section-label">Pagamento</div>
+        <h2 class="lp-section-title">Formas de pagamento aceitas</h2>
+        <p class="lp-section-sub">Aceitamos as principais formas de pagamento para sua comodidade.</p>
+
+        <div class="pagamento-grid">
+            <div class="pagamento-card pix">
+                <div class="pagamento-icon"><i class="fa-brands fa-pix"></i></div>
+                <h3>PIX</h3>
+                <p>Pagamento instantaneo, sem taxas adicionais. Confirmacao imediata.</p>
+                {% if cfg.get('telefone') %}
+                <div class="pix-key-display" onclick="copiarPix()" id="pix-key">
+                    {{ cfg.get('telefone') }}
+                </div>
+                <div style="font-size:.7rem;color:var(--lp-sec);margin-top:6px">Clique para copiar a chave</div>
+                {% else %}
+                <div class="pix-key-display">Consulte no local</div>
+                {% endif %}
+            </div>
+
+            <div class="pagamento-card debito">
+                <div class="pagamento-icon"><i class="fa-solid fa-credit-card"></i></div>
+                <h3>Cartao de Debito</h3>
+                <p>Mastercard, Visa, Elo e as principais bandeiras. Aprovacao rapida.</p>
+                <div style="display:flex;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap">
+                    <span style="font-size:.72rem;background:rgba(74,144,196,.1);color:#4a90c4;padding:4px 10px;border-radius:5px;font-weight:600">Visa</span>
+                    <span style="font-size:.72rem;background:rgba(74,144,196,.1);color:#4a90c4;padding:4px 10px;border-radius:5px;font-weight:600">Mastercard</span>
+                    <span style="font-size:.72rem;background:rgba(74,144,196,.1);color:#4a90c4;padding:4px 10px;border-radius:5px;font-weight:600">Elo</span>
+                </div>
+            </div>
+
+            <div class="pagamento-card credito">
+                <div class="pagamento-icon"><i class="fa-solid fa-wallet"></i></div>
+                <h3>Cartao de Credito</h3>
+                <p>Visa, Mastercard, Elo, Hipercard. Parcele em ate 3x sem juros.</p>
+                <div style="display:flex;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap">
+                    <span style="font-size:.72rem;background:rgba(200,146,42,.1);color:var(--lp-primary);padding:4px 10px;border-radius:5px;font-weight:600">Ate 3x sem juros</span>
+                    <span style="font-size:.72rem;background:rgba(200,146,42,.1);color:var(--lp-primary);padding:4px 10px;border-radius:5px;font-weight:600">Hipercard</span>
+                </div>
+            </div>
+
+            <div class="pagamento-card dinheiro">
+                <div class="pagamento-icon"><i class="fa-solid fa-money-bills"></i></div>
+                <h3>Dinheiro</h3>
+                <p>Aceitamos pagamento em especie com troco. Facilidade para todos.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CONTATO -->
+<section id="contato">
+    <div class="lp-section">
+        <div class="lp-section-label">Contato</div>
+        <h2 class="lp-section-title">Fale com a gente</h2>
+        <p class="lp-section-sub">Estamos prontos para atender voce. Entre em contato ou nos visite.</p>
+
+        <div class="contato-grid">
+            <div class="contato-info">
+                {% if cfg.get('telefone') %}
+                <div class="contato-item">
+                    <i class="fa-brands fa-whatsapp" style="color:#25d366;background:rgba(37,211,102,.1)"></i>
+                    <div>
+                        <span>WhatsApp / Telefone</span>
+                        <strong>{{ cfg.get('telefone') }}</strong>
+                    </div>
+                </div>
+                {% endif %}
+                {% if cfg.get('email') %}
+                <div class="contato-item">
+                    <i class="fa-solid fa-envelope"></i>
+                    <div>
+                        <span>E-mail</span>
+                        <strong>{{ cfg.get('email') }}</strong>
+                    </div>
+                </div>
+                {% endif %}
+                {% if cfg.get('endereco') %}
+                <div class="contato-item">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <div>
+                        <span>Endereco</span>
+                        <strong>{{ cfg.get('endereco') }}</strong>
+                    </div>
+                </div>
+                {% endif %}
+                {% if cfg.get('instagram') %}
+                <div class="contato-item">
+                    <i class="fa-brands fa-instagram" style="color:#e1306c;background:rgba(225,48,108,.1)"></i>
+                    <div>
+                        <span>Instagram</span>
+                        <strong>{{ cfg.get('instagram') }}</strong>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if cfg.get('telefone') %}
+                <a href="https://wa.me/55{{ cfg.get('telefone','') | replace('(','') | replace(')','') | replace(' ','') | replace('-','') }}"
+                   class="wpp-btn" target="_blank" rel="noopener">
+                    <i class="fa-brands fa-whatsapp" style="font-size:1.2rem"></i>
+                    Fazer pedido pelo WhatsApp
+                </a>
+                {% endif %}
+            </div>
+
+            <div class="horario-card">
+                <h3>Horario de funcionamento</h3>
+                <div class="horario-row">
+                    <span>Segunda a Sexta</span>
+                    <strong>11h00 - 22h00</strong>
+                </div>
+                <div class="horario-row">
+                    <span>Sabado</span>
+                    <strong>11h00 - 23h00</strong>
+                </div>
+                <div class="horario-row">
+                    <span>Domingo</span>
+                    <strong>11h00 - 21h00</strong>
+                </div>
+                <div style="margin-top:20px;padding:14px;background:rgba(200,146,42,.06);border:1px solid rgba(200,146,42,.2);border-radius:10px">
+                    <div style="font-size:.78rem;font-weight:700;color:var(--lp-primary);margin-bottom:4px">Delivery</div>
+                    <div style="font-size:.8rem;color:var(--lp-sec)">Entregamos na regiao. Pedidos pelo WhatsApp ate 30 min antes do fechamento.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="lp-footer">
+    <div>
+        &copy; {{ 2026 }} {{ cfg.get('nome_restaurante','Sabor Chique da Silva') }} — Todos os direitos reservados.
+    </div>
+    <div>
+        Sistema desenvolvido por <a href="#">MagnoDsg</a>
+    </div>
+    <div style="display:flex;gap:16px">
+        <a href="{{ url_for('login') }}" style="color:var(--lp-sec)">Painel</a>
+        <a href="{{ url_for('cardapio_publico') }}" style="color:var(--lp-sec)">Cardapio</a>
+    </div>
+</footer>
+
+<!-- Toast -->
+<div class="toast" id="toast">Chave PIX copiada!</div>
+
+<script>
+function copiarPix() {
+    const key = document.getElementById('pix-key').textContent.trim();
+    navigator.clipboard.writeText(key).catch(() => {});
+    const t = document.getElementById('toast');
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+}
+// Topbar scroll
+window.addEventListener('scroll', () => {
+    const bar = document.querySelector('.lp-topbar');
+    bar.style.background = window.scrollY > 40
+        ? 'rgba(13,11,9,.98)'
+        : 'rgba(13,11,9,.92)';
+});
+</script>
+</body>
+</html>

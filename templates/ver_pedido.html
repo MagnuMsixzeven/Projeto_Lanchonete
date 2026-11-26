@@ -1,0 +1,258 @@
+{% extends 'base_admin.html' %}
+{% block title %}Pedido #{{ pedido.id }}{% endblock %}
+{% block page_title %}Pedido #{{ pedido.id }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="page-title">Pedido #{{ pedido.id }}</div>
+        <div class="page-subtitle">
+            {% if pedido.tipo=='mesa' %}Mesa {{ pedido.mesa_num }}
+            {% elif pedido.tipo=='delivery' %}Delivery — {{ pedido.endereco_entrega or pedido.entrega_nome or '—' }}
+            {% else %}Balcao{% endif %}
+            &nbsp;·&nbsp; {{ pedido.cliente_nome }}
+        </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+        {% if pedido.status=='Aberto' %}<span class="adm-badge open">Aberto</span>
+        {% elif pedido.status=='Aguardando' %}<span class="adm-badge wait">Aguardando</span>
+        {% elif pedido.status=='Em Preparo' %}<span class="adm-badge prep">Em Preparo</span>
+        {% elif pedido.status=='Saiu para Entrega' %}<span class="adm-badge delivery">Saiu para Entrega</span>
+        {% elif pedido.status=='Fechado' %}<span class="adm-badge closed">Fechado</span>
+        {% elif pedido.status=='Cancelado' %}<span class="adm-badge cancel">Cancelado</span>
+        {% else %}<span class="adm-badge prep">{{ pedido.status }}</span>
+        {% endif %}
+        <a href="{{ url_for('pedidos') }}" class="btn btn-ghost btn-sm">
+            <i class="fa-solid fa-arrow-left"></i> Voltar
+        </a>
+    </div>
+</div>
+
+<div class="pedido-layout">
+    <!-- Itens do pedido -->
+    <div>
+        <div class="adm-card">
+            <div class="adm-card-header">
+                <span class="adm-card-title">Itens do pedido</span>
+                {% if pedido.status == 'Aberto' %}
+                <button class="btn btn-primary btn-sm" onclick="openModal('modal-add-item')">
+                    <i class="fa-solid fa-plus"></i> Adicionar item
+                </button>
+                {% endif %}
+            </div>
+
+            {% if itens %}
+            {% for item in itens %}
+            <div class="pedido-item-row">
+                <div class="pedido-item-info">
+                    <div class="pedido-item-name">{{ item.qtd }}x {{ item.nome }}</div>
+                    {% if item.obs %}<div class="pedido-item-status">Obs: {{ item.obs }}</div>{% endif %}
+                    <div class="pedido-item-status">
+                        Cozinha:
+                        {% if item.status_cozinha == 'Aguardando' %}<span class="adm-badge wait">Aguardando</span>
+                        {% elif item.status_cozinha == 'Preparando' %}<span class="adm-badge prep">Preparando</span>
+                        {% elif item.status_cozinha == 'Pronto' %}<span class="adm-badge ready">Pronto</span>
+                        {% else %}<span class="adm-badge closed">Entregue</span>{% endif %}
+                    </div>
+                </div>
+                <div class="pedido-item-price">R$ {{ fmt_brl(item.preco * item.qtd) }}</div>
+                {% if pedido.status == 'Aberto' %}
+                <form method="POST" action="{{ url_for('del_item', pid=pedido.id, iid=item.id) }}" onsubmit="return confirm('Remover item?')">
+                    <button type="submit" class="btn btn-danger btn-xs">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+            {% endfor %}
+            {% else %}
+            <div class="empty-state">
+                <i class="fa-solid fa-cart-shopping"></i>
+                <p>Nenhum item adicionado ainda.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Resumo e acoes -->
+    <div>
+        <div class="adm-card">
+            <div class="adm-card-header">
+                <span class="adm-card-title">Resumo</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;font-size:.87rem">
+                <div style="display:flex;justify-content:space-between">
+                    <span style="color:var(--rs-text-sec)">Subtotal</span>
+                    <span>R$ {{ fmt_brl(pedido.total - (pedido.taxa_entrega or 0)) }}</span>
+                </div>
+                {% if pedido.taxa_entrega %}
+                <div style="display:flex;justify-content:space-between">
+                    <span style="color:var(--rs-text-sec)">Taxa de entrega</span>
+                    <span>R$ {{ fmt_brl(pedido.taxa_entrega) }}</span>
+                </div>
+                {% endif %}
+                <hr class="divider" style="margin:4px 0">
+                <div style="display:flex;justify-content:space-between;font-size:1.1rem;font-weight:800">
+                    <span>Total</span>
+                    <span style="color:var(--rs-primary)">R$ {{ fmt_brl(pedido.total) }}</span>
+                </div>
+            </div>
+
+            {% if pedido.status not in ('Fechado','Cancelado') %}
+            <hr class="divider">
+            <div style="display:flex;flex-direction:column;gap:8px">
+                {% if pedido.status in ('Aberto','Aguardando') %}
+                <form method="POST" action="{{ url_for('pedido_status', pid=pedido.id) }}">
+                    <input type="hidden" name="status" value="Em Preparo">
+                    <button type="submit" class="btn btn-ghost" style="width:100%">
+                        <i class="fa-solid fa-fire"></i> Marcar em preparo
+                    </button>
+                </form>
+                {% endif %}
+                {% if pedido.status == 'Em Preparo' and pedido.tipo == 'delivery' %}
+                <form method="POST" action="{{ url_for('pedido_status', pid=pedido.id) }}">
+                    <input type="hidden" name="status" value="Saiu para Entrega">
+                    <button type="submit" class="btn btn-ghost" style="width:100%">
+                        <i class="fa-solid fa-motorcycle"></i> Saiu para entrega
+                    </button>
+                </form>
+                {% endif %}
+                <form method="POST" action="{{ url_for('pedido_status', pid=pedido.id) }}" onsubmit="return confirm('Fechar pedido e registrar no caixa?')">
+                    <input type="hidden" name="status" value="Fechado">
+                    <button type="submit" class="btn btn-success" style="width:100%">
+                        <i class="fa-solid fa-check"></i> Fechar e receber
+                    </button>
+                </form>
+                <form method="POST" action="{{ url_for('pedido_status', pid=pedido.id) }}" onsubmit="return confirm('Cancelar este pedido?')">
+                    <input type="hidden" name="status" value="Cancelado">
+                    <button type="submit" class="btn btn-danger" style="width:100%">
+                        <i class="fa-solid fa-xmark"></i> Cancelar pedido
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+
+            {% if pedido.obs %}
+            <hr class="divider">
+            <div style="font-size:.8rem;color:var(--rs-text-sec)">
+                <strong>Obs:</strong> {{ pedido.obs }}
+            </div>
+            {% endif %}
+        </div>
+
+        {% if pedido.tipo == 'delivery' %}
+        <div class="adm-card" style="margin-top:14px">
+            <div class="adm-card-header">
+                <span class="adm-card-title"><i class="fa-solid fa-motorcycle" style="color:var(--rs-accent)"></i> Dados de entrega</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:8px;font-size:.83rem">
+                {% if pedido.entrega_nome %}
+                <div style="display:flex;gap:8px">
+                    <span style="color:var(--rs-text-sec);min-width:80px">Cliente</span>
+                    <strong>{{ pedido.entrega_nome }}</strong>
+                </div>
+                {% endif %}
+                {% if pedido.entrega_telefone or pedido.cliente_tel %}
+                <div style="display:flex;gap:8px">
+                    <span style="color:var(--rs-text-sec);min-width:80px">Telefone</span>
+                    <strong>{{ pedido.entrega_telefone or pedido.cliente_tel or '—' }}</strong>
+                </div>
+                {% endif %}
+                {% if pedido.endereco_entrega %}
+                <div style="display:flex;gap:8px">
+                    <span style="color:var(--rs-text-sec);min-width:80px">Endereco</span>
+                    <strong>{{ pedido.endereco_entrega }}</strong>
+                </div>
+                {% endif %}
+                {% if pedido.entrega_bairro %}
+                <div style="display:flex;gap:8px">
+                    <span style="color:var(--rs-text-sec);min-width:80px">Bairro</span>
+                    <strong>{{ pedido.entrega_bairro }}</strong>
+                </div>
+                {% endif %}
+                {% if pedido.entrega_complemento %}
+                <div style="display:flex;gap:8px">
+                    <span style="color:var(--rs-text-sec);min-width:80px">Complemento</span>
+                    <strong>{{ pedido.entrega_complemento }}</strong>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="adm-card" style="margin-top:14px;font-size:.8rem;color:var(--rs-text-sec)">
+            <div style="display:flex;flex-direction:column;gap:6px">
+                <div><strong>Aberto em:</strong> {{ pedido.criado_em[:16] }}</div>
+                {% if pedido.fechado_em %}<div><strong>Fechado em:</strong> {{ pedido.fechado_em[:16] }}</div>{% endif %}
+                {% if pedido.cliente_tel %}<div><strong>Tel:</strong> {{ pedido.cliente_tel }}</div>{% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal adicionar item -->
+<div class="modal-overlay" id="modal-add-item">
+    <div class="modal" style="max-width:600px">
+        <div class="modal-header">
+            <span class="modal-title">Adicionar item ao pedido</span>
+            <button class="modal-close" onclick="closeModal('modal-add-item')">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <form method="POST" action="{{ url_for('add_item', pid=pedido.id) }}">
+            <div class="form-group">
+                <label class="form-label">Categoria</label>
+                <select class="form-control" id="filtro-cat" onchange="filtrarItens(this.value)">
+                    <option value="">Todas</option>
+                    {% for cat in categorias %}
+                    <option value="{{ cat.id }}">{{ cat.nome }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Item do cardapio</label>
+                <select name="cardapio_id" class="form-control" id="select-item" required>
+                    <option value="">Selecione...</option>
+                    {% for item in cardapio %}
+                    <option value="{{ item.id }}" data-cat="{{ item.categoria_id }}" data-preco="{{ item.preco }}">
+                        {{ item.nome }} — R$ {{ fmt_brl(item.preco) }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-grid col-2">
+                <div class="form-group">
+                    <label class="form-label">Quantidade</label>
+                    <input type="number" name="qtd" class="form-control" value="1" min="1" max="20" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Observacao</label>
+                    <input type="text" name="obs_item" class="form-control" placeholder="Sem cebola...">
+                </div>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
+                <button type="button" class="btn btn-ghost" onclick="closeModal('modal-add-item')">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Adicionar</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function openModal(id)  { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if(e.target===m) m.classList.remove('active'); });
+});
+function filtrarItens(catId) {
+    const sel = document.getElementById('select-item');
+    sel.querySelectorAll('option').forEach(opt => {
+        if (!opt.value) return;
+        opt.style.display = (!catId || opt.dataset.cat === catId) ? '' : 'none';
+    });
+    sel.value = '';
+}
+</script>
+{% endblock %}

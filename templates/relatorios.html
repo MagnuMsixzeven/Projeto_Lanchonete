@@ -1,0 +1,120 @@
+{% extends 'base_admin.html' %}
+{% block title %}Relatorios{% endblock %}
+{% block page_title %}Relatorios{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="page-title">Relatorios</div>
+        <div class="page-subtitle">Analise de desempenho por periodo</div>
+    </div>
+    <form method="GET" style="display:flex;gap:8px">
+        <input type="month" name="mes" class="form-control" value="{{ mes }}" style="width:160px">
+        <button type="submit" class="btn btn-ghost btn-sm">Filtrar</button>
+    </form>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px">
+    <!-- Top itens -->
+    <div class="adm-card">
+        <div class="adm-card-header">
+            <span class="adm-card-title">Itens mais pedidos</span>
+        </div>
+        {% if top_itens %}
+        <div class="table-wrap">
+            <table class="adm-table">
+                <thead><tr><th>Item</th><th>Qtd</th><th>Faturado</th></tr></thead>
+                <tbody>
+                {% for item in top_itens %}
+                <tr>
+                    <td>{{ item.nome }}</td>
+                    <td><strong>{{ item.total_qtd }}</strong></td>
+                    <td>R$ {{ fmt_brl(item.total_valor) }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><i class="fa-solid fa-utensils"></i><p>Sem dados no periodo.</p></div>
+        {% endif %}
+    </div>
+
+    <!-- Pedidos por tipo -->
+    <div class="adm-card">
+        <div class="adm-card-header">
+            <span class="adm-card-title">Pedidos por tipo</span>
+        </div>
+        {% if por_tipo %}
+        <div class="table-wrap">
+            <table class="adm-table">
+                <thead><tr><th>Tipo</th><th>Pedidos</th><th>Total</th></tr></thead>
+                <tbody>
+                {% for r in por_tipo %}
+                <tr>
+                    <td><span class="adm-badge {{ r.tipo }}">{{ r.tipo | capitalize }}</span></td>
+                    <td>{{ r.qtd }}</td>
+                    <td>R$ {{ fmt_brl(r.total) }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><i class="fa-solid fa-chart-pie"></i><p>Sem dados.</p></div>
+        {% endif %}
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <!-- Desempenho por mesa -->
+    <div class="adm-card">
+        <div class="adm-card-header">
+            <span class="adm-card-title">Desempenho por mesa</span>
+        </div>
+        {% if por_mesa %}
+        <div class="table-wrap">
+            <table class="adm-table">
+                <thead><tr><th>Mesa</th><th>Pedidos</th><th>Total</th></tr></thead>
+                <tbody>
+                {% for m in por_mesa %}
+                <tr>
+                    <td>Mesa {{ m.numero }}</td>
+                    <td>{{ m.pedidos }}</td>
+                    <td>R$ {{ fmt_brl(m.total) }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><i class="fa-solid fa-table-cells-large"></i><p>Sem dados.</p></div>
+        {% endif %}
+    </div>
+
+    <!-- Top clientes -->
+    <div class="adm-card">
+        <div class="adm-card-header">
+            <span class="adm-card-title">Melhores clientes</span>
+        </div>
+        {% if top_clientes %}
+        <div class="table-wrap">
+            <table class="adm-table">
+                <thead><tr><th>Cliente</th><th>Visitas</th><th>Total</th></tr></thead>
+                <tbody>
+                {% for c in top_clientes %}
+                <tr>
+                    <td>{{ c.nome }}</td>
+                    <td>{{ c.visitas }}</td>
+                    <td>R$ {{ fmt_brl(c.total) }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state"><i class="fa-solid fa-star"></i><p>Sem dados.</p></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

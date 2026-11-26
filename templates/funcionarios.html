@@ -1,0 +1,136 @@
+{% extends 'base_admin.html' %}
+{% block title %}Funcionarios{% endblock %}
+{% block page_title %}Funcionarios{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="page-title">Funcionarios</div>
+        <div class="page-subtitle">Equipe e acessos ao sistema</div>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('modal-novo-func')">
+        <i class="fa-solid fa-user-plus"></i> Novo funcionario
+    </button>
+</div>
+
+<div class="adm-card">
+    {% if funcionarios %}
+    <div class="table-wrap">
+        <table class="adm-table">
+            <thead>
+                <tr>
+                    <th>Nome</th>
+                    <th>Cargo</th>
+                    <th>Telefone</th>
+                    <th>Usuario</th>
+                    <th>Nivel de acesso</th>
+                    <th>Status</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for f in funcionarios %}
+            <tr>
+                <td><strong>{{ f.nome }}</strong></td>
+                <td>{{ f.cargo or '—' }}</td>
+                <td>{{ f.telefone or '—' }}</td>
+                <td>{{ f.usuario or '—' }}</td>
+                <td>
+                    {% if f.role == 'admin' %}<span class="adm-badge open">Admin</span>
+                    {% elif f.role == 'gerente' %}<span class="adm-badge mesa">Gerente</span>
+                    {% elif f.role == 'cozinha' %}<span class="adm-badge prep">Cozinha</span>
+                    {% else %}<span class="adm-badge balcao">Funcionario</span>{% endif %}
+                </td>
+                <td>
+                    {% if f.ativo %}<span class="adm-badge closed">Ativo</span>
+                    {% else %}<span class="adm-badge cancel">Inativo</span>{% endif %}
+                </td>
+                <td>
+                    <form method="POST" action="{{ url_for('toggle_funcionario', fid=f.id) }}" style="display:inline">
+                        <button type="submit" class="btn btn-xs btn-ghost">
+                            {% if f.ativo %}Desativar{% else %}Ativar{% endif %}
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-solid fa-id-badge"></i>
+        <p>Nenhum funcionario cadastrado.</p>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Modal novo funcionario -->
+<div class="modal-overlay" id="modal-novo-func">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">Novo Funcionario</span>
+            <button class="modal-close" onclick="closeModal('modal-novo-func')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form method="POST" action="{{ url_for('novo_funcionario') }}">
+            <div class="form-group">
+                <label class="form-label">Nome completo</label>
+                <input type="text" name="nome" class="form-control" required placeholder="Nome do funcionario">
+            </div>
+            <div class="form-grid col-2">
+                <div class="form-group">
+                    <label class="form-label">Cargo</label>
+                    <input type="text" name="cargo" class="form-control" placeholder="Ex: Garcom">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Telefone</label>
+                    <input type="tel" name="telefone" class="form-control" maxlength="15" placeholder="(00) 00000-0000">
+                </div>
+            </div>
+            <hr class="divider">
+            <div class="form-group">
+                <label class="form-label">Usuario (login)</label>
+                <input type="text" name="usuario" class="form-control" required placeholder="nome.sobrenome" autocomplete="off">
+            </div>
+            <div class="form-grid col-2">
+                <div class="form-group">
+                    <label class="form-label">Senha</label>
+                    <input type="password" name="senha" class="form-control" required minlength="4" autocomplete="new-password">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Nivel de acesso</label>
+                    <select name="role" class="form-control">
+                        <option value="funcionario">Funcionario</option>
+                        <option value="cozinha">Cozinha</option>
+                        <option value="gerente">Gerente</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
+                <button type="button" class="btn btn-ghost" onclick="closeModal('modal-novo-func')">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Cadastrar</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function openModal(id)  { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if(e.target===m) m.classList.remove('active'); });
+});
+document.querySelectorAll('input[type=tel]').forEach(el => {
+    el.addEventListener('input', function() {
+        let v = this.value.replace(/\D/g,'').slice(0,11);
+        if (v.length > 10) v = v.replace(/(\d{2})(\d{5})(\d{4})/,'($1) $2-$3');
+        else if (v.length > 6) v = v.replace(/(\d{2})(\d{4})(\d{0,4})/,'($1) $2-$3');
+        else if (v.length > 2) v = v.replace(/(\d{2})(\d{0,5})/,'($1) $2');
+        this.value = v;
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delivery — {{ cfg.get('nome_restaurante','Sabor Chique da Silva') }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ── Reset & vars ─────────────────────────────────────────────────── */
+:root {
+    --d-pri:    #c76b2a;
+    --d-acc:    #a33f24;
+    --d-bg:     #fff7eb;
+    --d-card:   #fffaf1;
+    --d-card2:  #f3e7d5;
+    --d-border: #e6d3b9;
+    --d-text:   #352319;
+    --d-sec:    #776452;
+    --d-glow:   rgba(199,107,42,.16);
+    --d-green:  #22c55e;
+    --d-radius: 14px;
+}
+*,*::before,*::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    min-height: 100vh;
+    margin: 0;
+    font-family:'Inter',system-ui,sans-serif;
+    background:var(--d-bg); color:var(--d-text);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+}
+a { color:inherit; text-decoration:none; }
+input,textarea,select { font-family:inherit; }
+
+/* ── Topbar ───────────────────────────────────────────────────────── */
+.d-top {
+    position:sticky; top:0; z-index:200;
+    display:flex; align-items:center; justify-content:space-between;
+    padding:0 32px; height:60px;
+    background:rgba(255,247,235,.97); backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--d-border);
+}
+.d-brand { display:flex; align-items:center; gap:10px; font-size:.95rem; font-weight:800; }
+.d-brand-icon {
+    width:36px; height:36px;
+    background:linear-gradient(135deg,var(--d-pri),var(--d-acc));
+    border-radius:9px; display:flex; align-items:center; justify-content:center;
+    font-size:15px; color:#fff;
+}
+.d-top-nav { display:flex; align-items:center; gap:10px; }
+.d-back {
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:.8rem; font-weight:600; color:var(--d-sec);
+    background:var(--d-card); border:1px solid var(--d-border);
+    padding:7px 14px; border-radius:8px;
+    transition:color .15s;
+}
+.d-back:hover { color:var(--d-text); }
+.cart-btn {
+    display:inline-flex; align-items:center; gap:8px;
+    background:linear-gradient(135deg,var(--d-pri),var(--d-acc));
+    color:#fff; font-size:.82rem; font-weight:700;
+    padding:8px 16px; border-radius:8px; cursor:pointer;
+    border:none; position:relative; transition:opacity .15s;
+}
+.cart-btn:hover { opacity:.9; }
+.cart-count {
+    position:absolute; top:-7px; right:-7px;
+    background:#ef4444; color:#fff;
+    font-size:.62rem; font-weight:900;
+    width:18px; height:18px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    display:none;
+}
+.cart-count.show { display:flex; }
+
+/* ── Category bar ────────────────────────────────────────────────── */
+.cat-bar-wrap {
+    position:sticky; top:60px; z-index:100;
+    background:rgba(255,247,235,.95); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--d-border);
+    padding:0 32px;
+}
+.cat-bar {
+    display:flex; gap:4px; overflow-x:auto;
+    scrollbar-width:none; padding:10px 0;
+}
+.cat-bar::-webkit-scrollbar { display:none; }
+.cat-pill {
+    flex-shrink:0;
+    font-size:.75rem; font-weight:700;
+    padding:7px 16px; border-radius:20px;
+    background:var(--d-card); border:1px solid var(--d-border);
+    color:var(--d-sec); cursor:pointer; transition:all .15s;
+    white-space:nowrap;
+}
+.cat-pill:hover { color:var(--d-text); }
+.cat-pill.active {
+    background:rgba(200,146,42,.14); border-color:rgba(200,146,42,.45);
+    color:var(--d-pri);
+}
+
+/* ── Main layout ─────────────────────────────────────────────────── */
+.d-main { max-width:1120px; margin:0 auto; padding:28px 32px 120px; }
+.d-section { margin-bottom:40px; scroll-margin-top:120px; }
+.d-section-title {
+    font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em;
+    color:var(--d-pri); margin-bottom:16px;
+    display:flex; align-items:center; gap:10px;
+}
+.d-section-title::after { content:''; flex:1; height:1px; background:var(--d-border); }
+
+/* ── Item card ───────────────────────────────────────────────────── */
+.items-grid {
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(220px,1fr)); gap:14px;
+}
+.item-card {
+    background:var(--d-card); border:1px solid var(--d-border); border-radius:var(--d-radius);
+    overflow:hidden; cursor:pointer; transition:border-color .15s, transform .15s;
+    display:flex; flex-direction:column;
+}
+.item-card:hover { border-color:rgba(200,146,42,.4); transform:translateY(-2px); }
+.item-photo {
+    width:100%; aspect-ratio:4/3;
+    position:relative; overflow:hidden;
+}
+.item-photo img { width:100%; height:100%; object-fit:cover; display:block; }
+.item-photo-placeholder {
+    width:100%; height:100%;
+    background:linear-gradient(135deg,rgba(200,146,42,.08),rgba(194,84,48,.06));
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:6px; color:rgba(154,138,120,.4);
+}
+.item-photo-placeholder i { font-size:2rem; }
+.item-photo-placeholder span { font-size:.6rem; text-transform:uppercase; letter-spacing:.08em; }
+.item-body { padding:14px; flex:1; display:flex; flex-direction:column; }
+.item-name { font-size:.88rem; font-weight:700; margin-bottom:4px; }
+.item-desc { font-size:.72rem; color:var(--d-sec); line-height:1.5; flex:1; margin-bottom:10px; }
+.item-footer { display:flex; align-items:center; justify-content:space-between; }
+.item-price { font-size:1rem; font-weight:800; color:var(--d-pri); }
+.item-add {
+    width:30px; height:30px; border-radius:50%;
+    background:linear-gradient(135deg,var(--d-pri),var(--d-acc));
+    border:none; color:#fff; font-size:16px; font-weight:700;
+    cursor:pointer; display:flex; align-items:center; justify-content:center;
+    transition:opacity .15s; flex-shrink:0;
+}
+.item-add:hover { opacity:.85; }
+
+/* ── Item Modal ──────────────────────────────────────────────────── */
+.modal-overlay {
+    position:fixed; inset:0; z-index:500;
+    background:rgba(0,0,0,.7); backdrop-filter:blur(4px);
+    display:flex; align-items:flex-end; justify-content:center;
+    opacity:0; pointer-events:none; transition:opacity .2s;
+}
+.modal-overlay.show { opacity:1; pointer-events:all; }
+.modal-box {
+    background:var(--d-card); border:1px solid var(--d-border);
+    border-radius:20px 20px 0 0;
+    width:100%; max-width:520px; max-height:90vh;
+    overflow-y:auto; transform:translateY(60px); transition:transform .25s;
+}
+.modal-overlay.show .modal-box { transform:translateY(0); }
+.modal-photo {
+    width:100%; aspect-ratio:16/9; position:relative;
+}
+.modal-photo img { width:100%; height:100%; object-fit:cover; display:block; border-radius:20px 20px 0 0; }
+.modal-photo-ph {
+    width:100%; height:100%; border-radius:20px 20px 0 0;
+    background:linear-gradient(135deg,rgba(200,146,42,.1),rgba(194,84,48,.08));
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:10px; color:rgba(154,138,120,.5);
+}
+.modal-photo-ph i { font-size:3rem; }
+.modal-photo-ph span { font-size:.7rem; text-transform:uppercase; letter-spacing:.08em; }
+.modal-close {
+    position:absolute; top:12px; right:12px;
+    width:34px; height:34px; border-radius:50%;
+    background:rgba(13,11,9,.8); border:1px solid var(--d-border);
+    color:var(--d-sec); font-size:14px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:color .15s;
+}
+.modal-close:hover { color:var(--d-text); }
+.modal-content { padding:22px; }
+.modal-cat {
+    font-size:.65rem; font-weight:700; text-transform:uppercase; letter-spacing:.1em;
+    color:var(--d-pri); margin-bottom:6px;
+}
+.modal-name { font-size:1.2rem; font-weight:800; margin-bottom:6px; }
+.modal-desc { font-size:.83rem; color:var(--d-sec); line-height:1.6; margin-bottom:16px; }
+.modal-price { font-size:1.4rem; font-weight:900; color:var(--d-pri); margin-bottom:20px; }
+.obs-label { font-size:.75rem; font-weight:700; color:var(--d-sec); margin-bottom:6px; }
+.obs-input {
+    width:100%; background:var(--d-card2); border:1px solid var(--d-border);
+    color:var(--d-text); padding:10px 12px; border-radius:8px;
+    font-size:.82rem; resize:none; outline:none; height:68px;
+    transition:border-color .15s;
+}
+.obs-input:focus { border-color:rgba(200,146,42,.5); }
+.modal-qty-row { display:flex; align-items:center; justify-content:space-between; margin-top:16px; }
+.qty-ctrl { display:flex; align-items:center; gap:0; border:1px solid var(--d-border); border-radius:10px; overflow:hidden; }
+.qty-btn {
+    width:38px; height:38px; background:var(--d-card2); border:none;
+    color:var(--d-text); font-size:18px; cursor:pointer; transition:background .15s;
+    display:flex; align-items:center; justify-content:center;
+}
+.qty-btn:hover { background:rgba(200,146,42,.12); }
+.qty-num { width:44px; text-align:center; font-size:.95rem; font-weight:700; background:transparent; border:none; color:var(--d-text); }
+.btn-add-cart {
+    flex:1; margin-left:14px;
+    background:linear-gradient(135deg,var(--d-pri),var(--d-acc));
+    color:#fff; font-weight:700; font-size:.9rem;
+    border:none; padding:0 20px; height:40px; border-radius:10px;
+    cursor:pointer; transition:opacity .15s;
+}
+.btn-add-cart:hover { opacity:.88; }
+
+/* ── Cart Drawer ─────────────────────────────────────────────────── */
+.cart-drawer-overlay {
+    position:fixed; inset:0; z-index:600;
+    background:rgba(0,0,0,.6); backdrop-filter:blur(3px);
+    opacity:0; pointer-events:none; transition:opacity .2s;
+}
+.cart-drawer-overlay.show { opacity:1; pointer-events:all; }
+.cart-drawer {
+    position:fixed; top:0; right:-420px; width:400px; max-width:95vw; height:100vh; z-index:601;
+    background:var(--d-card); border-left:1px solid var(--d-border);
+    display:flex; flex-direction:column;
+    transition:right .25s cubic-bezier(.4,0,.2,1);
+}
+.cart-drawer.open { right:0; }
+.cart-head {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:20px 20px 14px; border-bottom:1px solid var(--d-border);
+}
+.cart-head h2 { font-size:1rem; font-weight:800; }
+.cart-head-close {
+    width:32px; height:32px; border-radius:8px;
+    background:var(--d-card2); border:1px solid var(--d-border);
+    color:var(--d-sec); font-size:13px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; transition:color .15s;
+}
+.cart-head-close:hover { color:var(--d-text); }
+.cart-items { flex:1; overflow-y:auto; padding:14px 20px; display:flex; flex-direction:column; gap:10px; }
+.cart-empty { text-align:center; color:var(--d-sec); font-size:.85rem; padding:40px 0; }
+.cart-item {
+    display:flex; gap:10px; align-items:flex-start;
+    background:var(--d-card2); border:1px solid var(--d-border); border-radius:10px;
+    padding:12px;
+}
+.cart-item-info { flex:1; min-width:0; }
+.cart-item-name { font-size:.83rem; font-weight:700; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cart-item-obs { font-size:.7rem; color:var(--d-sec); margin-bottom:6px; }
+.cart-item-price { font-size:.82rem; color:var(--d-pri); font-weight:700; }
+.cart-item-ctrl { display:flex; align-items:center; gap:0; border:1px solid var(--d-border); border-radius:8px; overflow:hidden; flex-shrink:0; height:28px; }
+.ciq-btn { width:26px; height:28px; background:transparent; border:none; color:var(--d-sec); font-size:14px; cursor:pointer; transition:background .12s; display:flex; align-items:center; justify-content:center; }
+.ciq-btn:hover { background:rgba(200,146,42,.12); color:var(--d-text); }
+.ciq-num { width:24px; text-align:center; font-size:.78rem; font-weight:700; color:var(--d-text); }
+.cart-footer { padding:16px 20px; border-top:1px solid var(--d-border); }
+.cart-total-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; }
+.cart-total-row span { font-size:.82rem; color:var(--d-sec); }
+.cart-total-row strong { font-size:1.2rem; font-weight:900; color:var(--d-pri); }
+.btn-checkout {
+    width:100%;
+    background:linear-gradient(135deg,var(--d-pri),var(--d-acc));
+    color:#fff; font-weight:700; font-size:.95rem;
+    border:none; padding:14px; border-radius:10px;
+    cursor:pointer; transition:opacity .15s;
+}
+.btn-checkout:hover { opacity:.88; }
+
+/* ── Checkout Modal ──────────────────────────────────────────────── */
+#checkout-modal .modal-box { max-height:94vh; border-radius:20px; }
+.checkout-head { padding:20px 22px 14px; border-bottom:1px solid var(--d-border); display:flex; justify-content:space-between; align-items:center; }
+.checkout-head h2 { font-size:1rem; font-weight:800; }
+.checkout-body { padding:20px 22px; overflow-y:auto; max-height:calc(94vh - 200px); }
+.form-group { margin-bottom:16px; }
+.form-group label { display:block; font-size:.75rem; font-weight:700; color:var(--d-sec); margin-bottom:6px; }
+.form-input {
+    width:100%; background:var(--d-card2); border:1px solid var(--d-border);
+    color:var(--d-text); padding:10px 13px; border-radius:9px;
+    font-size:.88rem; outline:none; transition:border-color .15s;
+}
+.form-input:focus { border-color:rgba(200,146,42,.5); }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.checkout-summary {
+    background:var(--d-card2); border:1px solid var(--d-border); border-radius:10px;
+    padding:14px; margin-bottom:16px;
+}
+.checkout-summary-title { font-size:.72rem; font-weight:700; color:var(--d-sec); text-transform:uppercase; letter-spacing:.06em; margin-bottom:10px; }
+.summary-item { display:flex; justify-content:space-between; font-size:.78rem; padding:3px 0; color:var(--d-sec); }
+.summary-item strong { color:var(--d-text); }
+.summary-total { display:flex; justify-content:space-between; padding-top:10px; margin-top:6px; border-top:1px solid var(--d-border); font-weight:800; }
+.summary-total span { color:var(--d-sec); font-size:.85rem; }
+.summary-total strong { color:var(--d-pri); font-size:1.05rem; }
+.checkout-foot { padding:14px 22px 20px; border-top:1px solid var(--d-border); }
+.btn-submit-order {
+    width:100%;
+    background:linear-gradient(135deg,var(--d-pri),var(--d-acc));
+    color:#fff; font-weight:700; font-size:.95rem;
+    border:none; padding:14px; border-radius:10px;
+    cursor:pointer; transition:opacity .15s; display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.btn-submit-order:hover { opacity:.88; }
+.btn-submit-order:disabled { opacity:.5; cursor:not-allowed; }
+
+/* ── Success Modal ───────────────────────────────────────────────── */
+#success-modal .modal-box { border-radius:20px; padding:32px; text-align:center; max-width:380px; }
+.success-icon { width:72px; height:72px; border-radius:50%; background:rgba(34,197,94,.12); color:var(--d-green); font-size:2rem; display:flex; align-items:center; justify-content:center; margin:0 auto 16px; border:2px solid rgba(34,197,94,.25); }
+#success-modal h2 { font-size:1.3rem; font-weight:800; margin-bottom:6px; }
+#success-modal p { font-size:.85rem; color:var(--d-sec); line-height:1.6; margin-bottom:8px; }
+.success-order-num { background:rgba(200,146,42,.1); border:1px solid rgba(200,146,42,.25); color:var(--d-pri); font-size:1.1rem; font-weight:900; padding:8px 20px; border-radius:10px; display:inline-block; margin:12px 0 20px; }
+.btn-new-order {
+    width:100%; background:linear-gradient(135deg,var(--d-pri),var(--d-acc));
+    color:#fff; font-weight:700; font-size:.9rem;
+    border:none; padding:13px; border-radius:10px; cursor:pointer; transition:opacity .15s;
+}
+.btn-new-order:hover { opacity:.88; }
+
+/* ── Toast ───────────────────────────────────────────────────────── */
+.d-toast {
+    position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+    background:#22c55e; color:#fff; padding:10px 22px; border-radius:8px;
+    font-size:.83rem; font-weight:600; opacity:0; transition:opacity .25s;
+    pointer-events:none; z-index:9999; white-space:nowrap;
+}
+.d-toast.show { opacity:1; }
+.d-toast.warn { background:#f59e0b; }
+.d-toast.err  { background:#ef4444; }
+
+/* ── Responsive ──────────────────────────────────────────────────── */
+@media (max-width:640px) {
+    .d-top { padding:0 16px; }
+    .cat-bar-wrap { padding:0 16px; }
+    .d-main { padding:20px 16px 110px; }
+    .items-grid { grid-template-columns:repeat(auto-fill, minmax(160px,1fr)); gap:10px; }
+    .cart-drawer { width:100%; }
+    .form-row { grid-template-columns:1fr; }
+}
+
+.d-brand,
+.d-section-title,
+.item-name {
+    font-family: 'Bowlby One SC', sans-serif;
+}
+
+@media (max-width: 640px) {
+    .d-brand {
+        gap: 6px;
+        font-size: .64rem;
+        white-space: nowrap;
+    }
+
+    .d-brand-icon {
+        width: 30px;
+        height: 30px;
+        flex: 0 0 30px;
+    }
+
+    .d-brand > span {
+        display: none;
+    }
+
+    .d-top-nav {
+        gap: 6px;
+    }
+
+    .d-back {
+        padding: 6px 8px;
+        font-size: .72rem;
+    }
+
+    .cart-btn {
+        gap: 6px;
+        padding: 6px 10px;
+    }
+}
+</style>
+</head>
+<body>
+
+<!-- Topbar -->
+<header class="d-top">
+    <div class="d-brand">
+        <div class="d-brand-icon"><i class="fa-solid fa-motorcycle"></i></div>
+        {{ cfg.get('nome_restaurante','Sabor Chique da Silva') }}
+        <span style="font-size:.72rem;font-weight:500;color:var(--d-sec);margin-left:4px">Delivery</span>
+    </div>
+    <div class="d-top-nav">
+        <a href="{{ url_for('index') }}" class="d-back">
+            <i class="fa-solid fa-arrow-left"></i> Inicio
+        </a>
+        <button class="cart-btn" onclick="openCart()">
+            <i class="fa-solid fa-bag-shopping"></i>
+            <span id="cart-label">Sacola</span>
+            <span class="cart-count" id="cart-badge">0</span>
+        </button>
+    </div>
+</header>
+
+<!-- Category bar -->
+<div class="cat-bar-wrap">
+    <div class="cat-bar" id="cat-bar">
+        <button class="cat-pill active" data-cat="all" onclick="scrollCat('all',this)">Todos</button>
+        {% for cat in categorias %}
+        <button class="cat-pill" data-cat="cat-{{ cat.id }}" onclick="scrollCat('cat-{{ cat.id }}',this)">{{ cat.nome }}</button>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Main -->
+<main class="d-main">
+    {% for cat in categorias %}
+    {% set cat_items = itens | selectattr('categoria_id', 'equalto', cat.id) | list %}
+    {% if cat_items %}
+    <section class="d-section" id="cat-{{ cat.id }}">
+        <div class="d-section-title">{{ cat.nome }}</div>
+        <div class="items-grid">
+            {% for item in cat_items %}
+            <div class="item-card"
+                 onclick="openItem({{ item.id }},'{{ item.nome | e }}','{{ (item.descricao or '') | e }}',{{ item.preco }},'{{ item.cat_nome | e }}',{{ item.foto_url | tojson if item.foto_url else 'null' }})">
+                <div class="item-photo">
+                    {% if item.foto_url %}
+                    <img src="{{ item.foto_url }}" alt="{{ item.nome }}">
+                    {% else %}
+                    <div class="item-photo-placeholder">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>Foto do prato</span>
+                    </div>
+                    {% endif %}
+                </div>
+                <div class="item-body">
+                    <div class="item-name">{{ item.nome }}</div>
+                    {% if item.descricao %}
+                    <div class="item-desc">{{ item.descricao }}</div>
+                    {% endif %}
+                    <div class="item-footer">
+                        <div class="item-price">R$ {{ fmt_brl(item.preco) }}</div>
+                        <button class="item-add" onclick="event.stopPropagation();quickAdd({{ item.id }},'{{ item.nome | e }}',{{ item.preco }})">
+                            <i class="fa-solid fa-plus"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+    {% endfor %}
+</main>
+
+<!-- Item Modal -->
+<div class="modal-overlay" id="item-modal" onclick="closeItemModal(event)">
+    <div class="modal-box" id="item-modal-box">
+        <div class="modal-photo" id="modal-photo-wrap">
+            <div class="modal-photo-ph" id="modal-photo-ph">
+                <i class="fa-solid fa-camera"></i>
+                <span>Foto do prato</span>
+            </div>
+            <img id="modal-photo-img" src="" alt="" style="display:none">
+            <button class="modal-close" onclick="closeModal('item-modal')">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        <div class="modal-content">
+            <div class="modal-cat" id="modal-cat"></div>
+            <div class="modal-name" id="modal-name"></div>
+            <div class="modal-desc" id="modal-desc"></div>
+            <div class="modal-price" id="modal-price"></div>
+            <div class="obs-label">Observacoes (opcional)</div>
+            <textarea class="obs-input" id="modal-obs" placeholder="Ex: sem cebola, ponto da carne..."></textarea>
+            <div class="modal-qty-row">
+                <div class="qty-ctrl">
+                    <button class="qty-btn" onclick="changeQty(-1)"><i class="fa-solid fa-minus" style="font-size:.75rem"></i></button>
+                    <span class="qty-num" id="modal-qty">1</span>
+                    <button class="qty-btn" onclick="changeQty(1)"><i class="fa-solid fa-plus" style="font-size:.75rem"></i></button>
+                </div>
+                <button class="btn-add-cart" onclick="addToCart()">Adicionar — <span id="modal-total-price"></span></button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Cart Drawer -->
+<div class="cart-drawer-overlay" id="cart-overlay" onclick="closeCart()"></div>
+<div class="cart-drawer" id="cart-drawer">
+    <div class="cart-head">
+        <h2>Sua sacola</h2>
+        <button class="cart-head-close" onclick="closeCart()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="cart-items" id="cart-items-list">
+        <div class="cart-empty" id="cart-empty">
+            <i class="fa-solid fa-bag-shopping" style="font-size:2rem;opacity:.3;display:block;margin-bottom:8px"></i>
+            Sua sacola esta vazia
+        </div>
+    </div>
+    <div class="cart-footer">
+        <div class="cart-total-row">
+            <span>Total</span>
+            <strong id="cart-total-display">R$ 0,00</strong>
+        </div>
+        <button class="btn-checkout" onclick="openCheckout()">
+            <i class="fa-solid fa-arrow-right" style="margin-right:6px"></i> Finalizar pedido
+        </button>
+    </div>
+</div>
+
+<!-- Checkout Modal -->
+<div class="modal-overlay" id="checkout-modal" onclick="closeCheckout(event)">
+    <div class="modal-box">
+        <div class="checkout-head">
+            <h2>Finalizar pedido</h2>
+            <button class="cart-head-close" onclick="closeModal('checkout-modal')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="checkout-body">
+            <div class="checkout-summary" id="checkout-summary"></div>
+
+            <div class="form-group">
+                <label>Seu nome *</label>
+                <input type="text" class="form-input" id="f-nome" placeholder="Nome completo" maxlength="120">
+            </div>
+            <div class="form-group">
+                <label>Telefone / WhatsApp *</label>
+                <input type="tel" class="form-input" id="f-tel" placeholder="(00) 00000-0000" maxlength="15">
+            </div>
+            <div class="form-group">
+                <label>Endereco de entrega *</label>
+                <input type="text" class="form-input" id="f-end" placeholder="Rua, numero" maxlength="200">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Bairro</label>
+                    <input type="text" class="form-input" id="f-bairro" placeholder="Bairro" maxlength="80">
+                </div>
+                <div class="form-group">
+                    <label>Complemento</label>
+                    <input type="text" class="form-input" id="f-comp" placeholder="Apto, bloco..." maxlength="120">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Observacoes do pedido</label>
+                <textarea class="form-input" id="f-obs" placeholder="Alguma instrucao especial para a entrega?" style="height:64px;resize:none"></textarea>
+            </div>
+        </div>
+        <div class="checkout-foot">
+            <button class="btn-submit-order" id="btn-submit" onclick="submitOrder()">
+                <i class="fa-solid fa-check-circle"></i> Confirmar pedido
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal-overlay" id="success-modal">
+    <div class="modal-box" style="margin:auto">
+        <div class="success-icon"><i class="fa-solid fa-check"></i></div>
+        <h2>Pedido recebido!</h2>
+        <p>Seu pedido foi registrado e ja esta sendo preparado.</p>
+        <p>Assim que sair para entrega, entraremos em contato pelo WhatsApp.</p>
+        <div class="success-order-num">Pedido #<span id="success-pid"></span></div>
+        <button class="btn-new-order" onclick="resetAll()">Fazer novo pedido</button>
+    </div>
+</div>
+
+<!-- Toast -->
+<div class="d-toast" id="toast"></div>
+
+<script>
+// ── Estado global ────────────────────────────────────────────────────────
+const CART = {};  // key: itemId, value: {id, nome, preco, qtd, obs}
+let modalItem = null;
+
+// ── Formatacao ───────────────────────────────────────────────────────────
+function fmtBRL(v) {
+    return v.toLocaleString('pt-BR', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+// ── Toast ────────────────────────────────────────────────────────────────
+function showToast(msg, type='') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'd-toast show' + (type ? ' '+type : '');
+    setTimeout(() => { t.className = 'd-toast'; }, 2200);
+}
+
+// ── Categoria scroll ─────────────────────────────────────────────────────
+function scrollCat(catId, btn) {
+    document.querySelectorAll('.cat-pill').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    if (catId === 'all') {
+        window.scrollTo({top: document.querySelector('.d-main').offsetTop - 120, behavior:'smooth'});
+        return;
+    }
+    const sec = document.getElementById(catId);
+    if (sec) sec.scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// Atualiza pill ativo ao scroll
+const sections = document.querySelectorAll('.d-section');
+const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+        if (e.isIntersecting) {
+            const id = e.target.id;
+            document.querySelectorAll('.cat-pill').forEach(b => {
+                b.classList.toggle('active', b.dataset.cat === id);
+            });
+        }
+    });
+}, {rootMargin: '-120px 0px -60% 0px'});
+sections.forEach(s => observer.observe(s));
+
+// ── Item Modal ───────────────────────────────────────────────────────────
+function openItem(id, nome, desc, preco, cat, fotoUrl) {
+    modalItem = {id, nome, desc, preco, cat, fotoUrl};
+    document.getElementById('modal-cat').textContent   = cat;
+    document.getElementById('modal-name').textContent  = nome;
+    document.getElementById('modal-desc').textContent  = desc || 'Sem descricao.';
+    document.getElementById('modal-price').textContent = 'R$ ' + fmtBRL(preco);
+    document.getElementById('modal-obs').value         = '';
+    document.getElementById('modal-qty').textContent   = '1';
+    updateModalTotal();
+
+    const phEl  = document.getElementById('modal-photo-ph');
+    const imgEl = document.getElementById('modal-photo-img');
+    if (fotoUrl) {
+        imgEl.src = fotoUrl; imgEl.style.display = 'block'; phEl.style.display = 'none';
+    } else {
+        imgEl.style.display = 'none'; phEl.style.display = 'flex';
+    }
+    document.getElementById('item-modal').classList.add('show');
+}
+
+function closeItemModal(e) {
+    if (e.target.id === 'item-modal') closeModal('item-modal');
+}
+function closeModal(id) {
+    document.getElementById(id).classList.remove('show');
+}
+
+function changeQty(delta) {
+    const el = document.getElementById('modal-qty');
+    const cur = parseInt(el.textContent) || 1;
+    el.textContent = Math.max(1, cur + delta);
+    updateModalTotal();
+}
+function updateModalTotal() {
+    if (!modalItem) return;
+    const qty = parseInt(document.getElementById('modal-qty').textContent) || 1;
+    document.getElementById('modal-total-price').textContent = 'R$ ' + fmtBRL(modalItem.preco * qty);
+}
+
+function addToCart() {
+    if (!modalItem) return;
+    const qty = parseInt(document.getElementById('modal-qty').textContent) || 1;
+    const obs = document.getElementById('modal-obs').value.trim();
+    const key = modalItem.id + (obs ? '_'+obs.slice(0,20) : '');
+    if (CART[key]) {
+        CART[key].qtd += qty;
+    } else {
+        CART[key] = {id: modalItem.id, nome: modalItem.nome, preco: modalItem.preco, qtd: qty, obs};
+    }
+    renderCart();
+    closeModal('item-modal');
+    showToast(qty + 'x ' + modalItem.nome + ' adicionado');
+}
+
+function quickAdd(id, nome, preco) {
+    const key = String(id);
+    if (CART[key]) { CART[key].qtd++; } else { CART[key] = {id, nome, preco, qtd:1, obs:''}; }
+    renderCart();
+    showToast('1x ' + nome + ' adicionado');
+}
+
+// ── Render Cart ──────────────────────────────────────────────────────────
+function renderCart() {
+    const keys = Object.keys(CART);
+    const total = keys.reduce((s, k) => s + CART[k].preco * CART[k].qtd, 0);
+    const count = keys.reduce((s, k) => s + CART[k].qtd, 0);
+
+    // Badge
+    const badge = document.getElementById('cart-badge');
+    if (count > 0) { badge.textContent = count; badge.classList.add('show'); }
+    else           { badge.classList.remove('show'); }
+
+    // Label
+    document.getElementById('cart-label').textContent = count > 0 ? 'Sacola ('+count+')' : 'Sacola';
+
+    // Total
+    document.getElementById('cart-total-display').textContent = 'R$ ' + fmtBRL(total);
+
+    // List
+    const list = document.getElementById('cart-items-list');
+    const empty = document.getElementById('cart-empty');
+    if (keys.length === 0) {
+        empty.style.display = ''; list.innerHTML = ''; list.appendChild(empty);
+        return;
+    }
+    empty.style.display = 'none';
+    list.innerHTML = '';
+    keys.forEach(k => {
+        const it = CART[k];
+        const div = document.createElement('div');
+        div.className = 'cart-item';
+        div.innerHTML = `
+            <div class="cart-item-info">
+                <div class="cart-item-name">${esc(it.nome)}</div>
+                ${it.obs ? '<div class="cart-item-obs">'+esc(it.obs)+'</div>' : ''}
+                <div class="cart-item-price">R$ ${fmtBRL(it.preco * it.qtd)}</div>
+            </div>
+            <div class="cart-item-ctrl">
+                <button class="ciq-btn" onclick="adjQty('${k}',-1)"><i class="fa-solid fa-minus" style="font-size:.7rem"></i></button>
+                <span class="ciq-num">${it.qtd}</span>
+                <button class="ciq-btn" onclick="adjQty('${k}',1)"><i class="fa-solid fa-plus" style="font-size:.7rem"></i></button>
+            </div>`;
+        list.appendChild(div);
+    });
+    list.appendChild(empty);
+}
+
+function adjQty(key, delta) {
+    if (!CART[key]) return;
+    CART[key].qtd = Math.max(0, CART[key].qtd + delta);
+    if (CART[key].qtd === 0) delete CART[key];
+    renderCart();
+}
+
+function esc(str) {
+    return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Cart Drawer ──────────────────────────────────────────────────────────
+function openCart() {
+    document.getElementById('cart-overlay').classList.add('show');
+    document.getElementById('cart-drawer').classList.add('open');
+}
+function closeCart() {
+    document.getElementById('cart-overlay').classList.remove('show');
+    document.getElementById('cart-drawer').classList.remove('open');
+}
+
+// ── Checkout ─────────────────────────────────────────────────────────────
+function openCheckout() {
+    const keys = Object.keys(CART);
+    if (keys.length === 0) { showToast('Adicione itens primeiro', 'warn'); return; }
+    closeCart();
+
+    const total = keys.reduce((s, k) => s + CART[k].preco * CART[k].qtd, 0);
+    const sumEl = document.getElementById('checkout-summary');
+    let html = '<div class="checkout-summary-title">Resumo do pedido</div>';
+    keys.forEach(k => {
+        const it = CART[k];
+        html += `<div class="summary-item"><strong>${esc(it.qtd)}x ${esc(it.nome)}</strong><span>R$ ${fmtBRL(it.preco*it.qtd)}</span></div>`;
+    });
+    html += `<div class="summary-total"><span>Total</span><strong>R$ ${fmtBRL(total)}</strong></div>`;
+    sumEl.innerHTML = html;
+
+    document.getElementById('checkout-modal').classList.add('show');
+}
+function closeCheckout(e) {
+    if (e.target.id === 'checkout-modal') closeModal('checkout-modal');
+}
+
+// Mascara telefone
+document.getElementById('f-tel').addEventListener('input', function() {
+    let v = this.value.replace(/\D/g,'').slice(0,11);
+    if (v.length > 10) v = v.replace(/^(\d{2})(\d{5})(\d{4})$/,'($1) $2-$3');
+    else if (v.length > 6) v = v.replace(/^(\d{2})(\d{4})(\d*)$/,'($1) $2-$3');
+    else if (v.length > 2) v = v.replace(/^(\d{2})(\d*)$/,'($1) $2');
+    this.value = v;
+});
+
+async function submitOrder() {
+    const nome  = document.getElementById('f-nome').value.trim();
+    const tel   = document.getElementById('f-tel').value.trim();
+    const end   = document.getElementById('f-end').value.trim();
+    const bairro= document.getElementById('f-bairro').value.trim();
+    const comp  = document.getElementById('f-comp').value.trim();
+    const obs   = document.getElementById('f-obs').value.trim();
+
+    if (!nome)  { showToast('Informe seu nome','warn'); document.getElementById('f-nome').focus(); return; }
+    if (!tel)   { showToast('Informe o telefone','warn'); document.getElementById('f-tel').focus(); return; }
+    if (!end)   { showToast('Informe o endereco de entrega','warn'); document.getElementById('f-end').focus(); return; }
+
+    const keys = Object.keys(CART);
+    if (keys.length === 0) { showToast('Sacola vazia','warn'); return; }
+
+    const itens = keys.map(k => ({
+        id:  CART[k].id,
+        qtd: CART[k].qtd,
+        obs: CART[k].obs
+    }));
+
+    const btn = document.getElementById('btn-submit');
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Enviando...';
+
+    try {
+        const res = await fetch('/api/delivery/pedido', {
+            method: 'POST',
+            headers: {'Content-Type':'application/json'},
+            body: JSON.stringify({nome, telefone:tel, endereco:end, bairro, complemento:comp, obs, itens})
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.erro || 'Erro ao enviar pedido');
+
+        closeModal('checkout-modal');
+        document.getElementById('success-pid').textContent = data.pedido_id;
+        document.getElementById('success-modal').classList.add('show');
+    } catch(err) {
+        showToast(err.message || 'Erro ao enviar pedido', 'err');
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> Confirmar pedido';
+    }
+}
+
+function resetAll() {
+    Object.keys(CART).forEach(k => delete CART[k]);
+    renderCart();
+    closeModal('success-modal');
+    ['f-nome','f-tel','f-end','f-bairro','f-comp','f-obs'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = '';
+    });
+}
+</script>
+</body>
+</html>

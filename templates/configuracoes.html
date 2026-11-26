@@ -1,0 +1,80 @@
+{% extends 'base_admin.html' %}
+{% block title %}Configuracoes{% endblock %}
+{% block page_title %}Configuracoes{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="page-title">Configuracoes</div>
+        <div class="page-subtitle">Dados do restaurante e acessos</div>
+    </div>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <!-- Dados do restaurante -->
+    <div class="adm-card">
+        <div class="adm-card-header">
+            <span class="adm-card-title">Dados do restaurante</span>
+        </div>
+        <form method="POST" action="{{ url_for('configuracoes') }}">
+            <div class="form-group">
+                <label class="form-label">Nome do restaurante</label>
+                <input type="text" name="nome_restaurante" class="form-control" value="{{ cfg.get('nome_restaurante','') }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Slogan</label>
+                <input type="text" name="slogan" class="form-control" value="{{ cfg.get('slogan','') }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Telefone / WhatsApp</label>
+                <input type="tel" name="telefone" class="form-control" maxlength="15" value="{{ cfg.get('telefone','') }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">E-mail</label>
+                <input type="email" name="email" class="form-control" value="{{ cfg.get('email','') }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Endereco</label>
+                <input type="text" name="endereco" class="form-control" value="{{ cfg.get('endereco','') }}">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Instagram</label>
+                <input type="text" name="instagram" class="form-control" placeholder="@sabor.artesanal" value="{{ cfg.get('instagram','') }}">
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top:8px">
+                <i class="fa-solid fa-floppy-disk"></i> Salvar configuracoes
+            </button>
+        </form>
+    </div>
+
+    <!-- Usuarios -->
+    <div class="adm-card">
+        <div class="adm-card-header">
+            <span class="adm-card-title">Alterar senhas</span>
+        </div>
+        {% if usuarios %}
+        <div style="display:flex;flex-direction:column;gap:12px">
+            {% for u in usuarios %}
+            <div style="background:var(--rs-bg-muted);border:1px solid var(--rs-border);border-radius:var(--rs-radius-sm);padding:12px 14px">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+                    <div>
+                        <div style="font-size:.85rem;font-weight:600">{{ u.nome }}</div>
+                        <div style="font-size:.72rem;color:var(--rs-text-sec)">@{{ u.usuario }} — {{ u.role }}</div>
+                    </div>
+                    <span class="adm-badge {% if u.ativo %}closed{% else %}cancel{% endif %}">
+                        {% if u.ativo %}Ativo{% else %}Inativo{% endif %}
+                    </span>
+                </div>
+                <form method="POST" action="{{ url_for('trocar_senha', uid=u.id) }}" style="display:flex;gap:8px">
+                    <input type="password" name="nova_senha" class="form-control" placeholder="Nova senha (min. 4 chars)" minlength="4" required style="flex:1">
+                    <button type="submit" class="btn btn-ghost btn-sm">Alterar</button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state"><i class="fa-solid fa-users-cog"></i><p>Sem usuarios.</p></div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

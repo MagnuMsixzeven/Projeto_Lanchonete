@@ -1,0 +1,130 @@
+{% extends 'base_admin.html' %}
+{% block title %}Cozinha{% endblock %}
+{% block page_title %}Painel da Cozinha{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="page-title">Cozinha</div>
+        <div class="page-subtitle">Atualize o status dos itens em tempo real</div>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="location.reload()">
+        <i class="fa-solid fa-rotate"></i> Atualizar
+    </button>
+</div>
+
+<div class="kanban">
+    <!-- Aguardando -->
+    <div class="kanban-col aguardando">
+        <div class="kanban-head">
+            <span class="kanban-head-title">Aguardando</span>
+            <span class="kanban-count">{{ aguardando|length }}</span>
+        </div>
+        <div class="kanban-items">
+            {% for item in aguardando %}
+            <div class="kanban-ticket">
+                <div class="kanban-ticket-header">
+                    <span class="kanban-ticket-id">Pedido #{{ item.pedido_id }}</span>
+                    <span class="kanban-ticket-origin {% if item.tipo=='delivery' %}origin-delivery{% else %}origin-mesa{% endif %}">
+                        {% if item.tipo=='mesa' %}Mesa {{ item.origem }}{% else %}Delivery{% endif %}
+                    </span>
+                </div>
+                <div class="kanban-ticket-item">{{ item.qtd }}x {{ item.nome }}</div>
+                {% if item.obs %}<div class="kanban-ticket-obs">{{ item.obs }}</div>{% endif %}
+                <div class="kanban-ticket-actions">
+                    <form method="POST" action="{{ url_for('cozinha_item_status', iid=item.id) }}">
+                        <input type="hidden" name="status" value="Preparando">
+                        <button type="submit" class="btn btn-sm" style="background:rgba(74,144,196,.15);color:var(--rs-info)">
+                            <i class="fa-solid fa-fire"></i> Preparar
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <div style="padding:24px;text-align:center;color:var(--rs-text-muted);font-size:.8rem">
+                Nenhum item aguardando
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Preparando -->
+    <div class="kanban-col preparando">
+        <div class="kanban-head">
+            <span class="kanban-head-title">Preparando</span>
+            <span class="kanban-count">{{ preparando|length }}</span>
+        </div>
+        <div class="kanban-items">
+            {% for item in preparando %}
+            <div class="kanban-ticket">
+                <div class="kanban-ticket-header">
+                    <span class="kanban-ticket-id">Pedido #{{ item.pedido_id }}</span>
+                    <span class="kanban-ticket-origin {% if item.tipo=='delivery' %}origin-delivery{% else %}origin-mesa{% endif %}">
+                        {% if item.tipo=='mesa' %}Mesa {{ item.origem }}{% else %}Delivery{% endif %}
+                    </span>
+                </div>
+                <div class="kanban-ticket-item">{{ item.qtd }}x {{ item.nome }}</div>
+                {% if item.obs %}<div class="kanban-ticket-obs">{{ item.obs }}</div>{% endif %}
+                <div class="kanban-ticket-actions">
+                    <form method="POST" action="{{ url_for('cozinha_item_status', iid=item.id) }}">
+                        <input type="hidden" name="status" value="Aguardando">
+                        <button type="submit" class="btn btn-xs btn-ghost">Voltar</button>
+                    </form>
+                    <form method="POST" action="{{ url_for('cozinha_item_status', iid=item.id) }}">
+                        <input type="hidden" name="status" value="Pronto">
+                        <button type="submit" class="btn btn-sm" style="background:rgba(63,167,107,.15);color:var(--rs-success)">
+                            <i class="fa-solid fa-check"></i> Pronto
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <div style="padding:24px;text-align:center;color:var(--rs-text-muted);font-size:.8rem">
+                Nenhum item em preparo
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Pronto -->
+    <div class="kanban-col pronto">
+        <div class="kanban-head">
+            <span class="kanban-head-title">Pronto para servir</span>
+            <span class="kanban-count">{{ prontos|length }}</span>
+        </div>
+        <div class="kanban-items">
+            {% for item in prontos %}
+            <div class="kanban-ticket">
+                <div class="kanban-ticket-header">
+                    <span class="kanban-ticket-id">Pedido #{{ item.pedido_id }}</span>
+                    <span class="kanban-ticket-origin {% if item.tipo=='delivery' %}origin-delivery{% else %}origin-mesa{% endif %}">
+                        {% if item.tipo=='mesa' %}Mesa {{ item.origem }}{% else %}Delivery{% endif %}
+                    </span>
+                </div>
+                <div class="kanban-ticket-item">{{ item.qtd }}x {{ item.nome }}</div>
+                {% if item.obs %}<div class="kanban-ticket-obs">{{ item.obs }}</div>{% endif %}
+                <div class="kanban-ticket-actions">
+                    <form method="POST" action="{{ url_for('cozinha_item_status', iid=item.id) }}">
+                        <input type="hidden" name="status" value="Entregue">
+                        <button type="submit" class="btn btn-xs btn-success">
+                            <i class="fa-solid fa-paper-plane"></i> Entregar
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <div style="padding:24px;text-align:center;color:var(--rs-text-muted);font-size:.8rem">
+                Nenhum item pronto
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Auto-refresh a cada 30s
+setTimeout(() => location.reload(), 30000);
+</script>
+{% endblock %}

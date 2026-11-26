@@ -1,0 +1,70 @@
+{% extends 'base_admin.html' %}
+{% block title %}Cliente — {{ cliente.nome }}{% endblock %}
+{% block page_title %}{{ cliente.nome }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="page-title">{{ cliente.nome }}</div>
+        <div class="page-subtitle">Ficha do cliente</div>
+    </div>
+    <a href="{{ url_for('clientes') }}" class="btn btn-ghost btn-sm">
+        <i class="fa-solid fa-arrow-left"></i> Voltar
+    </a>
+</div>
+
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    <div class="adm-card">
+        <div class="adm-card-header">
+            <span class="adm-card-title">Dados</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px;font-size:.87rem">
+            <div><span style="color:var(--rs-text-sec)">Telefone:</span> {{ cliente.telefone or '—' }}</div>
+            <div><span style="color:var(--rs-text-sec)">E-mail:</span> {{ cliente.email or '—' }}</div>
+            <div><span style="color:var(--rs-text-sec)">Bairro:</span> {{ cliente.bairro or '—' }}</div>
+            <div><span style="color:var(--rs-text-sec)">Cadastro:</span> {{ cliente.criado_em }}</div>
+            <hr class="divider" style="margin:4px 0">
+            <div style="font-size:1.1rem;font-weight:800;color:var(--rs-primary)">
+                R$ {{ fmt_brl(cliente.total_gasto) }}
+                <span style="font-size:.75rem;font-weight:400;color:var(--rs-text-sec)">total gasto</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="adm-card">
+        <div class="adm-card-header">
+            <span class="adm-card-title">Historico de pedidos</span>
+        </div>
+        {% if historico %}
+        <div class="table-wrap">
+            <table class="adm-table">
+                <thead>
+                    <tr><th>#</th><th>Tipo</th><th>Total</th><th>Status</th><th>Data</th><th></th></tr>
+                </thead>
+                <tbody>
+                {% for p in historico %}
+                <tr>
+                    <td>#{{ p.id }}</td>
+                    <td><span class="adm-badge {{ p.tipo }}">{{ p.tipo | capitalize }}</span></td>
+                    <td>R$ {{ fmt_brl(p.total) }}</td>
+                    <td>
+                        {% if p.status=='Fechado' %}<span class="adm-badge closed">Fechado</span>
+                        {% elif p.status=='Cancelado' %}<span class="adm-badge cancel">Cancelado</span>
+                        {% else %}<span class="adm-badge open">{{ p.status }}</span>{% endif %}
+                    </td>
+                    <td>{{ p.criado_em[:10] }}</td>
+                    <td><a href="{{ url_for('ver_pedido', pid=p.id) }}" class="btn btn-ghost btn-xs">Ver</a></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <i class="fa-solid fa-receipt"></i>
+            <p>Sem pedidos registrados.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

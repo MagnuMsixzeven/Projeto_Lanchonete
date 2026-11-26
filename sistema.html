@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sistema de Teste | Lanchonete Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/system.css">
+</head>
+<body data-page="system">
+  <div class="sys-layout">
+    <aside class="sys-sidebar">
+      <div class="sys-brand">
+        <div class="sys-brand-icon"><i class="fa-solid fa-burger"></i></div>
+        <div>
+          <strong>Lanchonete Pro</strong>
+          <small>Delivery Max</small>
+        </div>
+      </div>
+
+      <div class="role-box">
+        <span>Perfil ativo</span>
+        <strong id="sessionRoleLabel">—</strong>
+        <small id="sessionUserLabel">—</small>
+      </div>
+
+      <nav class="sys-nav">
+        <button class="sys-nav-btn active" data-section="overview"><i class="fa-solid fa-chart-line"></i> Visão geral</button>
+        <button class="sys-nav-btn" data-section="mesas"><i class="fa-solid fa-table-cells-large"></i> Mesas</button>
+        <button class="sys-nav-btn" data-section="cozinha"><i class="fa-solid fa-kitchen-set"></i> Cozinha</button>
+        <button class="sys-nav-btn" data-section="delivery"><i class="fa-solid fa-motorcycle"></i> Delivery</button>
+        <button class="sys-nav-btn" data-section="caixa" data-role="caixa"><i class="fa-solid fa-cash-register"></i> Caixa</button>
+        <button class="sys-nav-btn" data-section="gerencia" data-role="gerencia"><i class="fa-solid fa-users"></i> Funcionarios</button>
+        <button class="sys-nav-btn" data-section="contrato" data-role="gerencia"><i class="fa-solid fa-file-signature"></i> Contrato</button>
+      </nav>
+
+      <div class="sidebar-actions">
+        <a class="btn btn-ghost wide" href="index.html"><i class="fa-solid fa-globe"></i> Voltar ao site</a>
+        <button class="btn btn-accent wide" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Sair</button>
+      </div>
+    </aside>
+
+    <main class="sys-main">
+      <header class="sys-topbar">
+        <div>
+          <h1 id="sectionTitle">Visão geral</h1>
+          <p id="sectionSubtitle">Acompanhe salão, delivery, caixa e gestão em um único ambiente.</p>
+        </div>
+        <div class="top-actions">
+          <span class="sys-chip"><i class="fa-brands fa-whatsapp"></i> WhatsApp ativo</span>
+          <span class="sys-chip"><i class="fa-solid fa-wifi"></i> Demo online</span>
+        </div>
+      </header>
+
+      <section class="sys-section is-visible" id="section-overview">
+        <div class="overview-grid" id="overviewCards"></div>
+        <div class="panel two-col">
+          <div>
+            <div class="panel-head"><h2><i class="fa-solid fa-clock-rotate-left"></i> Atividades recentes</h2></div>
+            <div id="activityFeed" class="stack-list"></div>
+          </div>
+          <div>
+            <div class="panel-head"><h2><i class="fa-solid fa-bolt"></i> Acesso rápido</h2></div>
+            <div class="quick-actions">
+              <button class="quick-btn" data-jump="mesas"><i class="fa-solid fa-table-cells-large"></i><span>Ver mesas disponíveis</span></button>
+              <button class="quick-btn" data-jump="cozinha"><i class="fa-solid fa-kitchen-set"></i><span>Fila da cozinha</span></button>
+              <button class="quick-btn" data-jump="delivery"><i class="fa-solid fa-motorcycle"></i><span>Lançar pedido delivery</span></button>
+              <button class="quick-btn" data-jump="caixa"><i class="fa-solid fa-cash-register"></i><span>Ir para o caixa</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sys-section" id="section-mesas">
+        <div class="panel">
+          <div class="panel-head"><h2><i class="fa-solid fa-table-cells-large"></i> Mapa de mesas</h2></div>
+          <div class="table-map" id="tableGrid"></div>
+        </div>
+
+        <div class="panel two-col">
+          <div>
+            <div class="panel-head"><h2><i class="fa-solid fa-receipt"></i> Comanda da mesa</h2></div>
+            <div id="tableDetail" class="detail-box">Selecione uma mesa para visualizar a comanda.</div>
+          </div>
+          <div>
+            <div class="panel-head"><h2><i class="fa-solid fa-plus"></i> Adicionar item</h2></div>
+            <form id="mesaForm" class="form-grid-admin">
+              <div class="field">
+                <label>Mesa selecionada</label>
+                <input type="text" id="mesaSelecionada" readonly placeholder="Mesa —">
+              </div>
+              <div class="field">
+                <label>Item</label>
+                <input type="text" id="mesaItemNome" placeholder="Ex: X-Bacon" required>
+              </div>
+              <div class="field">
+                <label>Preço unitário</label>
+                <input type="number" id="mesaItemPreco" min="0" step="0.01" placeholder="0,00" required>
+              </div>
+              <div class="field">
+                <label>Quantidade</label>
+                <input type="number" id="mesaItemQtd" min="1" step="1" value="1" required>
+              </div>
+              <div class="field field-full">
+                <label>Ação rápida da mesa</label>
+                <div class="action-row">
+                  <button type="button" class="status-btn livre" data-status="livre">Livre</button>
+                  <button type="button" class="status-btn ocupada" data-status="ocupada">Ocupada</button>
+                  <button type="button" class="status-btn pagando" data-status="pagando">Pagando</button>
+                </div>
+              </div>
+              <button type="submit" class="btn btn-accent"><i class="fa-solid fa-plus"></i> Lançar na comanda</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <section class="sys-section" id="section-cozinha">
+        <div class="panel">
+          <div class="panel-head">
+            <h2><i class="fa-solid fa-kitchen-set"></i> Fila da Cozinha</h2>
+            <span class="sys-chip" style="margin-left:auto;font-size:.74rem"><i class="fa-solid fa-rotate"></i> Atualiza ao adicionar pedidos</span>
+          </div>
+          <div class="kitchen-board" id="kitchenBoard">
+            <div class="detail-box" style="grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:120px;color:var(--txt3)">Nenhum pedido na fila. Adicione itens nas mesas ou crie um pedido delivery.</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2><i class="fa-solid fa-check-double"></i> Concluidos hoje</h2></div>
+          <div id="kitchenDoneList" class="stack-list">
+            <div class="detail-box" style="min-height:60px;display:flex;align-items:center;justify-content:center;color:var(--txt3)">Nenhum pedido concluido ainda.</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sys-section" id="section-delivery">
+        <div class="panel two-col">
+          <div>
+            <div class="panel-head"><h2><i class="fa-solid fa-motorcycle"></i> Novo pedido delivery</h2></div>
+            <form id="deliveryForm" class="form-grid-admin">
+              <div class="field">
+                <label>Cliente</label>
+                <input type="text" id="deliveryCliente" placeholder="Nome do cliente" required>
+              </div>
+              <div class="field">
+                <label>Telefone</label>
+                <input type="tel" id="deliveryTelefone" maxlength="15" inputmode="numeric" placeholder="(69) 99999-9999" required>
+              </div>
+              <div class="field">
+                <label>Bairro</label>
+                <select id="deliveryBairro">
+                  <option>Centro</option>
+                  <option>Flodoaldo</option>
+                  <option>Cohab</option>
+                  <option>Nova Porto Velho</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Subtotal</label>
+                <input type="number" id="deliverySubtotal" min="0" step="0.01" placeholder="0,00" required>
+              </div>
+              <div class="field field-full">
+                <label>Itens do pedido</label>
+                <textarea id="deliveryItens" rows="4" placeholder="Ex: 2 X-Bacon, 1 Batata Grande, 1 Refri 2L" required></textarea>
+              </div>
+              <button type="submit" class="btn btn-accent"><i class="fa-solid fa-paper-plane"></i> Criar pedido</button>
+            </form>
+          </div>
+          <div>
+            <div class="panel-head"><h2><i class="fa-brands fa-whatsapp"></i> Integração WhatsApp</h2></div>
+            <div class="detail-box success">
+              O entregador e a equipe conseguem acompanhar o fluxo do pedido com base no telefone, bairro e status da entrega.
+            </div>
+            <div class="delivery-tip-list">
+              <div class="tip-item"><strong>Centro</strong><span>Taxa R$ 6,00</span></div>
+              <div class="tip-item"><strong>Flodoaldo</strong><span>Taxa R$ 8,00</span></div>
+              <div class="tip-item"><strong>Cohab</strong><span>Taxa R$ 10,00</span></div>
+              <div class="tip-item"><strong>Nova Porto Velho</strong><span>Taxa R$ 12,00</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h2><i class="fa-solid fa-truck-fast"></i> Pedidos delivery em andamento</h2></div>
+          <div id="deliveryList" class="stack-list"></div>
+        </div>
+
+        <div class="panel delivery-admin-panel" id="deliveryAdminPanel" style="display:none">
+          <div class="panel-head"><h2><i class="fa-solid fa-gear"></i> Configuracao de zonas — Admin</h2></div>
+          <form id="deliveryZoneForm" class="form-grid-admin">
+            <div class="field">
+              <label>Bairro</label>
+              <input type="text" id="zoneName" placeholder="Nome do bairro" required>
+            </div>
+            <div class="field">
+              <label>Taxa de entrega (R$)</label>
+              <input type="number" id="zoneFee" min="0" step="0.5" placeholder="0,00" required>
+            </div>
+            <div class="field field-full">
+              <button type="submit" class="btn btn-accent"><i class="fa-solid fa-plus"></i> Adicionar / atualizar zona</button>
+            </div>
+          </form>
+          <div style="margin-top:14px">
+            <div class="panel-head" style="margin-bottom:8px"><h2 style="font-size:.9rem"><i class="fa-solid fa-map-location-dot"></i> Zonas cadastradas</h2></div>
+            <div id="deliveryZoneList" class="stack-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sys-section" id="section-caixa">
+        <div class="panel">
+          <div class="panel-head"><h2><i class="fa-solid fa-cash-register"></i> Fechamento de contas</h2></div>
+          <div id="cashierList" class="stack-list"></div>
+        </div>
+      </section>
+
+      <section class="sys-section" id="section-gerencia">
+        <div class="overview-grid" id="managementCards"></div>
+        <div class="panel two-col">
+          <div>
+            <div class="panel-head"><h2><i class="fa-solid fa-users"></i> Funcionarios ativos</h2></div>
+            <div id="userList" class="stack-list"></div>
+          </div>
+          <div>
+            <div class="panel-head"><h2><i class="fa-solid fa-user-plus"></i> Adicionar funcionario</h2></div>
+            <form id="addEmployeeForm" class="form-grid-admin">
+              <div class="field">
+                <label>Nome completo</label>
+                <input type="text" id="empName" placeholder="Ex: Joao da Silva" required>
+              </div>
+              <div class="field">
+                <label>Usuario (login)</label>
+                <input type="text" id="empUser" placeholder="Ex: joao" required>
+              </div>
+              <div class="field">
+                <label>Senha</label>
+                <input type="password" id="empPass" placeholder="Senha de acesso" required>
+              </div>
+              <div class="field">
+                <label>Funcao</label>
+                <select id="empRole">
+                  <option value="funcionario">Atendente</option>
+                  <option value="cozinha">Cozinha</option>
+                  <option value="caixa">Caixa</option>
+                  <option value="gerencia">Gerencia</option>
+                </select>
+              </div>
+              <div class="field field-full">
+                <button type="submit" class="btn btn-accent"><i class="fa-solid fa-user-plus"></i> Adicionar funcionario</button>
+              </div>
+            </form>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-head"><h2><i class="fa-solid fa-burger"></i> Cardapio</h2></div>
+          <div id="menuList" class="stack-list"></div>
+        </div>
+      </section>
+
+      <!-- ──────── CONTRATO @MagnoDsg ──────── -->
+      <section class="sys-section" id="section-contrato">
+        <div style="max-width:960px;margin:0 auto;padding:4px 0">
+
+          <!-- Proposta Banner -->
+          <div style="background:linear-gradient(135deg,#064e3b 0%,#065f46 50%,#047857 100%);border-radius:14px;padding:22px 28px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;color:#fff">
+            <div style="display:flex;align-items:center;gap:14px">
+              <div style="width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;font-size:1.3rem">🍔</div>
+              <div>
+                <div style="font-size:.95rem;font-weight:800;margin-bottom:2px">Proposta Comercial Lanchonete Pro</div>
+                <div style="font-size:.78rem;opacity:.75">Sistema completo de gestão · PDV · Delivery · Mesas · Gerência</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:22px">
+              <div style="text-align:right">
+                <div style="font-size:1.25rem;font-weight:800">R$ 800</div>
+                <div style="font-size:.7rem;opacity:.7">Setup único</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-size:1.25rem;font-weight:800">R$ 80<small style="font-size:.65rem">/mês</small></div>
+                <div style="font-size:.7rem;opacity:.7">Mensalidade</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 280px;gap:16px;align-items:start">
+
+            <!-- Esquerda: @MagnoDsg + Termos -->
+            <div>
+              <div style="background:linear-gradient(135deg,#0f172a 0%,#1e293b 60%,#0e4a2e 100%);border-radius:14px;padding:28px 32px;color:#f8fafc;margin-bottom:16px;position:relative;overflow:hidden">
+                <div style="position:absolute;top:-30px;right:-30px;width:140px;height:140px;border-radius:50%;background:rgba(34,197,94,.07);"></div>
+                <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+                  <div style="width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#22c55e,#16a34a);display:flex;align-items:center;justify-content:center;font-size:1.3rem">🍔</div>
+                  <div>
+                    <div style="font-size:.65rem;text-transform:uppercase;letter-spacing:.12em;opacity:.5;margin-bottom:2px">Sistema desenvolvido por</div>
+                    <div style="font-size:1.2rem;font-weight:800;letter-spacing:-.02em">@MagnoDsg</div>
+                  </div>
+                </div>
+                <p style="font-size:.82rem;opacity:.6;line-height:1.6;position:relative">Licenciado exclusivamente por <strong style="color:#4ade80">@MagnoDsg</strong>. Reprodução ou redistribuição não autorizada é proibida.</p>
+              </div>
+              <div class="panel" style="margin:0;padding:20px 24px">
+                <div class="panel-head" style="margin-bottom:12px"><h2><i class="fa-solid fa-scroll"></i> Termos de Uso</h2></div>
+                <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:10px;font-size:.86rem;line-height:1.6;opacity:.85">
+                  <li><i class="fa-solid fa-check" style="color:#22c55e;margin-right:8px"></i>O sistema é de uso exclusivo do cliente contratante.</li>
+                  <li><i class="fa-solid fa-check" style="color:#22c55e;margin-right:8px"></i>Atualizações e manutenção inclusas durante a vigência do contrato.</li>
+                  <li><i class="fa-solid fa-check" style="color:#22c55e;margin-right:8px"></i>É vedada a reprodução, venda ou sublicenciamento sem autorização.</li>
+                  <li><i class="fa-solid fa-check" style="color:#22c55e;margin-right:8px"></i>O cliente é responsável pelo uso adequado dos dados cadastrados.</li>
+                  <li><i class="fa-solid fa-check" style="color:#22c55e;margin-right:8px"></i>Alterações de escopo devem ser contratadas separadamente.</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- Direita: Timer + Pagamento + WhatsApp -->
+            <div style="display:flex;flex-direction:column;gap:14px">
+
+              <!-- Timer -->
+              <div class="panel" style="margin:0;padding:18px 20px">
+                <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.5;margin-bottom:12px"><i class="fa-solid fa-clock" style="margin-right:5px"></i>Próxima Mensalidade</div>
+                <div id="lanch-alert"></div>
+                <div style="background:linear-gradient(135deg,#22c55e,#15803d);padding:16px;border-radius:10px;text-align:center;color:#fff;margin-bottom:12px">
+                  <div style="font-size:.65rem;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px">Vencimento em</div>
+                  <div id="lanch-timer" style="font-size:1.6rem;font-weight:700;font-family:'Courier New',monospace;line-height:1">—</div>
+                </div>
+                <div style="font-size:.78rem;padding:8px 12px;background:rgba(34,197,94,.05);border-radius:8px">
+                  <div style="font-size:.65rem;opacity:.5;text-transform:uppercase;margin-bottom:2px">Próximo vencimento</div>
+                  <strong id="lanch-data">--/--/----</strong>
+                </div>
+              </div>
+
+              <!-- Pagamento -->
+              <div class="panel" style="margin:0;padding:18px 20px">
+                <div style="font-size:.68rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.5;margin-bottom:12px"><i class="fa-solid fa-credit-card" style="margin-right:5px"></i>Formas de Pagamento</div>
+                <div style="display:flex;flex-direction:column;gap:8px;font-size:.82rem">
+                  <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(34,197,94,.05);border:1px solid rgba(34,197,94,.15);border-radius:8px;padding:8px 12px">
+                    <span><i class="fa-solid fa-qrcode" style="color:#22c55e;margin-right:6px"></i>PIX</span>
+                    <span style="opacity:.6;font-size:.72rem">Preferencial</span>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.03);border-radius:8px;padding:8px 12px">
+                    <span><i class="fa-solid fa-barcode" style="color:#60a5fa;margin-right:6px"></i>Boleto</span>
+                    <span style="opacity:.6;font-size:.72rem">Bancário</span>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.03);border-radius:8px;padding:8px 12px">
+                    <span><i class="fa-solid fa-credit-card" style="color:#f59e0b;margin-right:6px"></i>Cartão</span>
+                    <span style="opacity:.6;font-size:.72rem">Crédito/Débito</span>
+                  </div>
+                  <div style="background:rgba(255,255,255,.03);border-radius:8px;padding:10px 12px;font-size:.78rem">
+                    <div style="opacity:.4;font-weight:600;font-size:.68rem;text-transform:uppercase;letter-spacing:.4px;margin-bottom:2px">Chave PIX</div>
+                    <div style="font-weight:700">69984195766</div>
+                    <div style="opacity:.5;font-size:.72rem">Carlos Magno</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- WhatsApp -->
+              <a href="https://wa.me/5569984195766" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;border-radius:12px;padding:14px 16px;text-decoration:none;font-size:.85rem;font-weight:600">
+                <i class="fa-brands fa-whatsapp" style="font-size:1.5rem;flex-shrink:0"></i>
+                <div>
+                  <div>Carlos Magno</div>
+                  <div style="font-weight:400;font-size:.75rem;opacity:.85">(69) 98419-5766</div>
+                  <div style="font-weight:400;font-size:.7rem;opacity:.6;margin-top:1px">Suporte · Pagamentos</div>
+                </div>
+              </a>
+
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="js/system.js"></script>
+  <script>
+  (function(){
+    var fim = localStorage.getItem('lanch_contrato_fim');
+    if(!fim){ var d=new Date(); d.setDate(d.getDate()+30); localStorage.setItem('lanch_contrato_fim',d.toISOString()); fim=d.toISOString(); }
+    function tick(){
+      var venc=new Date(fim), diff=venc-new Date();
+      var tEl=document.getElementById('lanch-timer'), dEl=document.getElementById('lanch-data'), aEl=document.getElementById('lanch-alert');
+      if(!tEl) return;
+      if(diff<=0){
+        tEl.textContent='VENCIDO'; tEl.parentElement.style.background='linear-gradient(135deg,#ef4444,#dc2626)';
+        if(aEl&&!aEl.innerHTML) aEl.innerHTML='<div style="border-radius:8px;padding:9px 12px;font-size:12px;margin-bottom:10px;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);color:#ef4444"><strong>VENCIDO:</strong> Contate o suporte.</div>';
+        return;
+      }
+      var d=Math.floor(diff/86400000),h=Math.floor((diff%86400000)/3600000),m=Math.floor((diff%3600000)/60000);
+      tEl.textContent=d+'d '+String(h).padStart(2,'0')+'h '+String(m).padStart(2,'0')+'m';
+      if(d<=7&&aEl&&!aEl.innerHTML) aEl.innerHTML='<div style="border-radius:8px;padding:9px 12px;font-size:12px;margin-bottom:10px;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.25);color:#f59e0b"><strong>'+d+' dia(s):</strong> Renove via WhatsApp.</div>';
+      if(dEl) dEl.textContent=venc.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
+    }
+    tick(); setInterval(tick,60000);
+  })();
+  </script>
+</body>
+</html>

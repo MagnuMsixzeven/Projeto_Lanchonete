@@ -1,0 +1,136 @@
+{% extends 'base_admin.html' %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block topbar_right %}{{ agora }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="page-title">Visao Geral</div>
+        <div class="page-subtitle">Resumo do dia e do mes em andamento</div>
+    </div>
+</div>
+
+<!-- Stats -->
+<div class="adm-stats">
+    <div class="adm-stat-card primary">
+        <div class="adm-stat-icon"><i class="fa-solid fa-receipt"></i></div>
+        <div class="adm-stat-value">{{ pedidos_hoje }}</div>
+        <div class="adm-stat-label">Pedidos hoje</div>
+    </div>
+    <div class="adm-stat-card accent">
+        <div class="adm-stat-icon"><i class="fa-solid fa-circle-dollar-to-slot"></i></div>
+        <div class="adm-stat-value">R$ {{ receita_hoje }}</div>
+        <div class="adm-stat-label">Receita hoje</div>
+    </div>
+    <div class="adm-stat-card success">
+        <div class="adm-stat-icon"><i class="fa-solid fa-chart-line"></i></div>
+        <div class="adm-stat-value">R$ {{ receita_mes }}</div>
+        <div class="adm-stat-label">Receita do mes</div>
+    </div>
+    <div class="adm-stat-card info">
+        <div class="adm-stat-icon"><i class="fa-solid fa-users"></i></div>
+        <div class="adm-stat-value">{{ total_clientes }}</div>
+        <div class="adm-stat-label">Clientes cadastrados</div>
+    </div>
+    <div class="adm-stat-card warning">
+        <div class="adm-stat-icon"><i class="fa-solid fa-table-cells-large"></i></div>
+        <div class="adm-stat-value">{{ mesas_ocupadas }}/{{ mesas_total }}</div>
+        <div class="adm-stat-label">Mesas ocupadas</div>
+    </div>
+    <div class="adm-stat-card accent">
+        <div class="adm-stat-icon"><i class="fa-solid fa-fire-burner"></i></div>
+        <div class="adm-stat-value">{{ itens_cozinha }}</div>
+        <div class="adm-stat-label">Itens na cozinha</div>
+    </div>
+</div>
+
+<!-- Acoes rapidas -->
+<div class="adm-card" style="margin-bottom:20px">
+    <div class="adm-card-header">
+        <span class="adm-card-title">Acoes rapidas</span>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="{{ url_for('mesas') }}" class="btn btn-primary">
+            <i class="fa-solid fa-table-cells-large"></i> Gerenciar mesas
+        </a>
+        <a href="{{ url_for('pedidos') }}?status=Aberto" class="btn btn-accent">
+            <i class="fa-solid fa-receipt"></i> Pedidos abertos
+        </a>
+        <a href="{{ url_for('cozinha') }}" class="btn btn-ghost">
+            <i class="fa-solid fa-fire-burner"></i> Painel da cozinha
+        </a>
+        <a href="{{ url_for('cardapio') }}" class="btn btn-ghost">
+            <i class="fa-solid fa-book-open"></i> Cardapio
+        </a>
+    </div>
+</div>
+
+<!-- Ultimos pedidos -->
+<div class="adm-card">
+    <div class="adm-card-header">
+        <span class="adm-card-title">Ultimos pedidos</span>
+        <a href="{{ url_for('pedidos') }}" class="btn btn-ghost btn-sm">Ver todos</a>
+    </div>
+    {% if pedidos_recentes %}
+    <div class="table-wrap">
+        <table class="adm-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Tipo</th>
+                    <th>Cliente</th>
+                    <th>Total</th>
+                    <th>Status</th>
+                    <th>Criado em</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for p in pedidos_recentes %}
+            <tr>
+                <td><strong>#{{ p.id }}</strong></td>
+                <td>
+                    {% if p.tipo == 'mesa' %}
+                    <span class="adm-badge mesa">Mesa {{ p.mesa_num }}</span>
+                    {% elif p.tipo == 'delivery' %}
+                    <span class="adm-badge delivery">Delivery</span>
+                    {% else %}
+                    <span class="adm-badge balcao">Balcao</span>
+                    {% endif %}
+                </td>
+                <td>{{ p.cliente }}</td>
+                <td>R$ {{ fmt_brl(p.total) }}</td>
+                <td>
+                    {% if p.status == 'Aberto' %}<span class="adm-badge open">Aberto</span>
+                    {% elif p.status == 'Fechado' %}<span class="adm-badge closed">Fechado</span>
+                    {% elif p.status == 'Cancelado' %}<span class="adm-badge cancel">Cancelado</span>
+                    {% else %}<span class="adm-badge prep">{{ p.status }}</span>{% endif %}
+                </td>
+                <td>{{ p.criado_em[:16] }}</td>
+                <td><a href="{{ url_for('ver_pedido', pid=p.id) }}" class="btn btn-ghost btn-xs">Ver</a></td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="fa-solid fa-receipt"></i>
+        <p>Nenhum pedido registrado ainda.</p>
+    </div>
+    {% endif %}
+</div>
+
+{% if session.role in ('admin','gerente') and vencimento %}
+<div class="adm-card" style="margin-top:20px;border-color:rgba(224,82,82,.3)">
+    <div class="adm-card-header">
+        <span class="adm-card-title"><i class="fa-solid fa-file-contract" style="color:var(--rs-primary)"></i> Status do Contrato</span>
+        <a href="{{ url_for('contratos') }}" class="btn btn-ghost btn-sm">Ver contrato</a>
+    </div>
+    <p style="font-size:.85rem;color:var(--rs-text-sec)">
+        Vencimento registrado: <strong style="color:var(--rs-text)">{{ vencimento }}</strong>
+    </p>
+</div>
+{% endif %}
+{% endblock %}

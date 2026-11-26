@@ -1,0 +1,195 @@
+{% extends 'base_admin.html' %}
+{% block title %}Cardapio{% endblock %}
+{% block page_title %}Cardapio{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="page-title">Cardapio</div>
+        <div class="page-subtitle">Gerencie itens e categorias do cardapio</div>
+    </div>
+    <div style="display:flex;gap:8px">
+        {% if session.role in ('admin','gerente') %}
+        <button class="btn btn-ghost" onclick="openModal('modal-nova-cat')">
+            <i class="fa-solid fa-tag"></i> Nova categoria
+        </button>
+        <button class="btn btn-primary" onclick="openModal('modal-novo-item')">
+            <i class="fa-solid fa-plus"></i> Novo item
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+{% for cat in categorias %}
+{% set cat_itens = itens | selectattr('categoria_id', 'equalto', cat.id) | list %}
+{% if cat_itens %}
+<div class="adm-card" style="margin-bottom:18px">
+    <div class="adm-card-header">
+        <span class="adm-card-title">{{ cat.nome }}</span>
+        <span style="font-size:.75rem;color:var(--rs-text-sec)">{{ cat_itens|length }} itens</span>
+    </div>
+    <div class="cardapio-grid">
+        {% for item in cat_itens %}
+        <div class="cardapio-item {% if not item.disponivel %}indisponivel{% endif %}">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">
+                <div class="cardapio-item-name">{{ item.nome }}</div>
+                {% if item.destaque %}<span class="destaque-badge">Destaque</span>{% endif %}
+            </div>
+            {% if item.descricao %}<div class="cardapio-item-desc">{{ item.descricao }}</div>{% endif %}
+            <div class="cardapio-item-price">R$ {{ fmt_brl(item.preco) }}</div>
+            <div class="cardapio-item-footer">
+                <span style="font-size:.72rem;color:{% if item.disponivel %}var(--rs-success){% else %}var(--rs-danger){% endif %}">
+                    {% if item.disponivel %}Disponivel{% else %}Indisponivel{% endif %}
+                </span>
+                {% if session.role in ('admin','gerente') %}
+                <div style="display:flex;gap:5px">
+                    <form method="POST" action="{{ url_for('toggle_item', iid=item.id) }}" style="display:inline">
+                        <button type="submit" class="btn btn-xs btn-ghost">
+                            {% if item.disponivel %}Desativar{% else %}Ativar{% endif %}
+                        </button>
+                    </form>
+                    <button class="btn btn-xs btn-ghost" onclick="openEditModal({{ item.id }}, '{{ item.nome|e }}', '{{ item.descricao|e }}', {{ item.preco }}, {{ item.categoria_id }}, {{ item.destaque }})">
+                        <i class="fa-solid fa-pen"></i>
+                    </button>
+                    <form method="POST" action="{{ url_for('delete_item', iid=item.id) }}" style="display:inline" onsubmit="return confirm('Remover este item do cardapio?')">
+                        <button type="submit" class="btn btn-xs btn-danger">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+
+{% if session.role in ('admin','gerente') %}
+<!-- Modal novo item -->
+<div class="modal-overlay" id="modal-novo-item">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">Novo Item</span>
+            <button class="modal-close" onclick="closeModal('modal-novo-item')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form method="POST" action="{{ url_for('novo_item') }}">
+            <div class="form-group">
+                <label class="form-label">Nome</label>
+                <input type="text" name="nome" class="form-control" placeholder="Nome do prato" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Descricao</label>
+                <textarea name="descricao" class="form-control" placeholder="Ingredientes e descricao..."></textarea>
+            </div>
+            <div class="form-grid col-2">
+                <div class="form-group">
+                    <label class="form-label">Preco (R$)</label>
+                    <input type="number" name="preco" class="form-control" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Categoria</label>
+                    <select name="categoria_id" class="form-control" required>
+                        {% for cat in categorias %}
+                        <option value="{{ cat.id }}">{{ cat.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.85rem">
+                    <input type="checkbox" name="destaque" value="1"> Marcar como destaque
+                </label>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
+                <button type="button" class="btn btn-ghost" onclick="closeModal('modal-novo-item')">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Adicionar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal editar item -->
+<div class="modal-overlay" id="modal-editar-item">
+    <div class="modal">
+        <div class="modal-header">
+            <span class="modal-title">Editar Item</span>
+            <button class="modal-close" onclick="closeModal('modal-editar-item')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form method="POST" id="form-editar-item">
+            <div class="form-group">
+                <label class="form-label">Nome</label>
+                <input type="text" name="nome" id="edit-nome" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Descricao</label>
+                <textarea name="descricao" id="edit-desc" class="form-control"></textarea>
+            </div>
+            <div class="form-grid col-2">
+                <div class="form-group">
+                    <label class="form-label">Preco (R$)</label>
+                    <input type="number" name="preco" id="edit-preco" class="form-control" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Categoria</label>
+                    <select name="categoria_id" id="edit-cat" class="form-control">
+                        {% for cat in categorias %}
+                        <option value="{{ cat.id }}">{{ cat.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.85rem">
+                    <input type="checkbox" name="destaque" id="edit-destaque" value="1"> Marcar como destaque
+                </label>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
+                <button type="button" class="btn btn-ghost" onclick="closeModal('modal-editar-item')">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Salvar alteracoes</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal nova categoria -->
+<div class="modal-overlay" id="modal-nova-cat">
+    <div class="modal" style="max-width:380px">
+        <div class="modal-header">
+            <span class="modal-title">Nova Categoria</span>
+            <button class="modal-close" onclick="closeModal('modal-nova-cat')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form method="POST" action="{{ url_for('nova_categoria') }}">
+            <div class="form-group">
+                <label class="form-label">Nome da categoria</label>
+                <input type="text" name="nome" class="form-control" placeholder="Ex: Grelhados" required>
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
+                <button type="button" class="btn btn-ghost" onclick="closeModal('modal-nova-cat')">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Criar</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+function openModal(id)  { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if(e.target===m) m.classList.remove('active'); });
+});
+function openEditModal(id, nome, desc, preco, catId, destaque) {
+    document.getElementById('edit-nome').value   = nome;
+    document.getElementById('edit-desc').value   = desc;
+    document.getElementById('edit-preco').value  = preco;
+    document.getElementById('edit-cat').value    = catId;
+    document.getElementById('edit-destaque').checked = !!destaque;
+    document.getElementById('form-editar-item').action = '/admin/cardapio/item/' + id + '/editar';
+    openModal('modal-editar-item');
+}
+</script>
+{% endblock %}

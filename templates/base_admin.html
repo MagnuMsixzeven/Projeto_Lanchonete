@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Admin{% endblock %} — {{ cfg.get('nome_restaurante','Sabor Chique da Silva') }}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body>
+<div class="adm-layout">
+
+    <!-- Sidebar -->
+    <aside class="adm-sidebar">
+        <div class="adm-brand">
+            <div class="brand-icon"><i class="fa-solid fa-utensils"></i></div>
+            <div class="brand-text">
+                <div class="brand-name">{{ cfg.get('nome_restaurante','Sabor Chique da Silva') }}</div>
+                <div class="brand-sub">Painel Administrativo</div>
+            </div>
+        </div>
+
+        <nav class="adm-nav">
+            {# ── COZINHA: apenas o modulo de cozinha ─────────────────────── #}
+            {% if session.role == 'cozinha' %}
+                <div class="adm-nav-section">Cozinha</div>
+                <a href="{{ url_for('cozinha') }}" class="adm-nav-item {% if request.endpoint=='cozinha' %}active{% endif %}">
+                    <i class="fa-solid fa-fire-burner"></i> Cozinha
+                    {% if cozinha_pendentes > 0 %}
+                    <span class="adm-nav-badge">{{ cozinha_pendentes }}</span>
+                    {% endif %}
+                </a>
+
+            {# ── FUNCIONARIO (ATENDENTE): operacao apenas ─────────────────── #}
+            {% elif session.role == 'funcionario' %}
+                <div class="adm-nav-section">Principal</div>
+                <a href="{{ url_for('dashboard') }}" class="adm-nav-item {% if request.endpoint=='dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-gauge-high"></i> Dashboard
+                </a>
+
+                <div class="adm-nav-section">Operacao</div>
+                <a href="{{ url_for('mesas') }}" class="adm-nav-item {% if request.endpoint=='mesas' %}active{% endif %}">
+                    <i class="fa-solid fa-table-cells-large"></i> Mesas
+                    {% if pedidos_abertos_count > 0 %}
+                    <span class="adm-nav-badge">{{ pedidos_abertos_count }}</span>
+                    {% endif %}
+                </a>
+                <a href="{{ url_for('pedidos') }}" class="adm-nav-item {% if request.endpoint in ('pedidos','ver_pedido') and request.args.get('tipo') != 'delivery' %}active{% endif %}">
+                    <i class="fa-solid fa-receipt"></i> Pedidos
+                </a>
+                <a href="{{ url_for('pedidos') }}?tipo=delivery" class="adm-nav-item {% if request.args.get('tipo')=='delivery' %}active{% endif %}">
+                    <i class="fa-solid fa-motorcycle"></i> Delivery
+                    {% if delivery_pendentes > 0 %}
+                    <span class="adm-nav-badge">{{ delivery_pendentes }}</span>
+                    {% endif %}
+                </a>
+                <a href="{{ url_for('cardapio') }}" class="adm-nav-item {% if request.endpoint=='cardapio' %}active{% endif %}">
+                    <i class="fa-solid fa-book-open"></i> Cardapio
+                </a>
+                <a href="{{ url_for('clientes') }}" class="adm-nav-item {% if request.endpoint in ('clientes','ver_cliente') %}active{% endif %}">
+                    <i class="fa-solid fa-users"></i> Clientes
+                </a>
+
+            {# ── ADMIN / GERENTE: acesso completo ─────────────────────────── #}
+            {% else %}
+                <div class="adm-nav-section">Principal</div>
+                <a href="{{ url_for('dashboard') }}" class="adm-nav-item {% if request.endpoint=='dashboard' %}active{% endif %}">
+                    <i class="fa-solid fa-gauge-high"></i> Dashboard
+                </a>
+                <a href="{{ url_for('cozinha') }}" class="adm-nav-item {% if request.endpoint=='cozinha' %}active{% endif %}">
+                    <i class="fa-solid fa-fire-burner"></i> Cozinha
+                    {% if cozinha_pendentes > 0 %}
+                    <span class="adm-nav-badge">{{ cozinha_pendentes }}</span>
+                    {% endif %}
+                </a>
+
+                <div class="adm-nav-section">Operacao</div>
+                <a href="{{ url_for('mesas') }}" class="adm-nav-item {% if request.endpoint=='mesas' %}active{% endif %}">
+                    <i class="fa-solid fa-table-cells-large"></i> Mesas
+                    {% if pedidos_abertos_count > 0 %}
+                    <span class="adm-nav-badge">{{ pedidos_abertos_count }}</span>
+                    {% endif %}
+                </a>
+                <a href="{{ url_for('pedidos') }}" class="adm-nav-item {% if request.endpoint in ('pedidos','ver_pedido') and request.args.get('tipo') != 'delivery' %}active{% endif %}">
+                    <i class="fa-solid fa-receipt"></i> Pedidos
+                </a>
+                <a href="{{ url_for('pedidos') }}?tipo=delivery" class="adm-nav-item {% if request.args.get('tipo')=='delivery' %}active{% endif %}">
+                    <i class="fa-solid fa-motorcycle"></i> Delivery
+                    {% if delivery_pendentes > 0 %}
+                    <span class="adm-nav-badge">{{ delivery_pendentes }}</span>
+                    {% endif %}
+                </a>
+                <a href="{{ url_for('cardapio') }}" class="adm-nav-item {% if request.endpoint=='cardapio' %}active{% endif %}">
+                    <i class="fa-solid fa-book-open"></i> Cardapio
+                </a>
+                <a href="{{ url_for('clientes') }}" class="adm-nav-item {% if request.endpoint in ('clientes','ver_cliente') %}active{% endif %}">
+                    <i class="fa-solid fa-users"></i> Clientes
+                </a>
+
+                <div class="adm-nav-section">Gestao</div>
+                <a href="{{ url_for('funcionarios') }}" class="adm-nav-item {% if request.endpoint=='funcionarios' %}active{% endif %}">
+                    <i class="fa-solid fa-id-badge"></i> Funcionarios
+                </a>
+                <a href="{{ url_for('financeiro') }}" class="adm-nav-item {% if request.endpoint=='financeiro' %}active{% endif %}">
+                    <i class="fa-solid fa-chart-line"></i> Financeiro
+                </a>
+                <a href="{{ url_for('relatorios') }}" class="adm-nav-item {% if request.endpoint=='relatorios' %}active{% endif %}">
+                    <i class="fa-solid fa-chart-bar"></i> Relatorios
+                </a>
+
+                <div class="adm-nav-section">Sistema</div>
+                <a href="{{ url_for('configuracoes') }}" class="adm-nav-item {% if request.endpoint=='configuracoes' %}active{% endif %}">
+                    <i class="fa-solid fa-gear"></i> Configuracoes
+                </a>
+                <a href="{{ url_for('contratos') }}" class="adm-nav-item {% if request.endpoint=='contratos' %}active{% endif %}">
+                    <i class="fa-solid fa-file-contract"></i> Contrato
+                </a>
+            {% endif %}
+        </nav>
+
+        <div class="adm-user-block">
+            <div class="adm-user-avatar"><i class="fa-solid fa-user"></i></div>
+            <div class="adm-user-info">
+                <div class="adm-user-name">{{ session.nome }}</div>
+                <div class="adm-user-role">{{ session.role | capitalize }}</div>
+            </div>
+            <a href="{{ url_for('logout') }}" class="adm-logout" title="Sair">
+                <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="adm-main">
+        <header class="adm-topbar">
+            <span class="adm-topbar-title">{% block page_title %}{% endblock %}</span>
+            <div class="adm-topbar-right">
+                <button type="button" class="theme-toggle" id="themeToggle" title="Alterar tema" aria-label="Alterar tema">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+                <span><i class="fa-regular fa-clock"></i> {% block topbar_right %}{% endblock %}</span>
+            </div>
+        </header>
+
+        <main class="adm-content">
+            {% with msgs = get_flashed_messages(with_categories=true) %}
+            {% if msgs %}
+            {% for cat, msg in msgs %}
+            <div class="alert alert-{{ cat }}">
+                <i class="fa-solid {% if cat=='success' %}fa-circle-check{% elif cat=='danger' %}fa-circle-xmark{% else %}fa-circle-info{% endif %}"></i>
+                {{ msg }}
+            </div>
+            {% endfor %}
+            {% endif %}
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+</div>
+<script>
+const themeToggle = document.getElementById('themeToggle');
+const savedTheme = localStorage.getItem('lanchonete-theme');
+if (savedTheme === 'light') {
+    document.body.classList.add('light');
+}
+if (themeToggle) {
+    themeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('light');
+        localStorage.setItem('lanchonete-theme', document.body.classList.contains('light') ? 'light' : 'dark');
+    });
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

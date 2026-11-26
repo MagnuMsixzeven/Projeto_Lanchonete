@@ -1,0 +1,176 @@
+{% extends 'base_admin.html' %}
+{% block title %}Contrato{% endblock %}
+{% block page_title %}Contrato{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div>
+        <div class="page-title">Contrato de Prestacao de Servicos</div>
+        <div class="page-subtitle">MagnoDsg — Desenvolvimento de Sistemas</div>
+    </div>
+    <button class="btn btn-primary" onclick="openModal('modal-novo-contrato')">
+        <i class="fa-solid fa-file-circle-plus"></i> Novo contrato
+    </button>
+</div>
+
+{% if contratos %}
+{% for c in contratos %}
+<div class="adm-card" style="margin-bottom:18px">
+    <div class="adm-card-header">
+        <span class="adm-card-title">{{ c.titulo }}</span>
+        <span class="adm-badge {% if c.status=='Ativo' %}open{% else %}cancel{% endif %}">{{ c.status }}</span>
+    </div>
+    <div class="contrato-box">
+        <h2>Contrato de Prestacao de Servicos</h2>
+        <p>
+            Este contrato regula a prestacao de servicos de desenvolvimento, implantacao e manutencao de
+            sistema de gestao para o restaurante <strong>{{ cfg.get('nome_restaurante','Sabor Chique da Silva') }}</strong>,
+            firmado com <strong>MagnoDsg — Desenvolvimento de Sistemas</strong>.
+        </p>
+
+        <h3>Clausula 1 — Objeto</h3>
+        <p>
+            O presente contrato tem como objeto a disponibilizacao de sistema web de gestao de restaurante,
+            incluindo modulos de mesas, pedidos, cozinha, cardapio, clientes, financeiro e relatorios,
+            com hospedagem em nuvem e suporte tecnico mensal.
+        </p>
+
+        <h3>Clausula 2 — Valores e Forma de Pagamento</h3>
+        <p>
+            O valor de implantacao e configuracao inicial do sistema e de
+            <span class="valor-destaque">R$ {{ fmt_brl(c.valor_setup) }}</span>
+            pagamento unico.
+        </p>
+        <p>
+            A mensalidade de manutencao, atualizacoes e suporte e de
+            <span class="valor-destaque">R$ {{ fmt_brl(c.valor_mensal) }}/mes</span>,
+            com vencimento em <strong>{{ c.vencimento_mensal or '—' }}</strong>.
+        </p>
+
+        <h3>Clausula 3 — Forma de Pagamento</h3>
+        <p>Pagamentos realizados exclusivamente via PIX:</p>
+        <div class="pix-block">
+            <i class="fa-brands fa-pix" style="font-size:1.6rem;color:var(--rs-primary)"></i>
+            <div>
+                <div style="font-size:.72rem;color:var(--rs-text-sec);margin-bottom:3px">Chave PIX</div>
+                <div class="pix-key">magnodsg@gmail.com</div>
+                <div style="font-size:.72rem;color:var(--rs-text-sec);margin-top:2px">MagnoDsg — Desenvolvimento de Sistemas</div>
+            </div>
+        </div>
+
+        <h3>Clausula 4 — Prazo e Renovacao</h3>
+        <p>
+            O contrato tem vigencia mensal renovavel automaticamente mediante pagamento da mensalidade.
+            A rescisao deve ser comunicada com 15 dias de antecedencia.
+        </p>
+
+        <h3>Clausula 5 — Suporte e SLA</h3>
+        <p>
+            O suporte tecnico e prestado em dias uteis, das 08h00 as 18h00, por chamado via WhatsApp
+            ou e-mail. Bugs criticos sao corrigidos em ate 24h uteis.
+        </p>
+
+        <h3>Clausula 6 — Limitacao de Responsabilidade</h3>
+        <p>
+            A MagnoDsg nao se responsabiliza por perdas de dados decorrentes de falhas na infraestrutura
+            de hospedagem de terceiros, quedas de internet ou uso inadequado do sistema pelo CONTRATANTE.
+        </p>
+    </div>
+
+    <div style="margin-top:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div style="font-size:.8rem;color:var(--rs-text-sec)">
+            Criado em: {{ c.criado_em }} &nbsp;|&nbsp; Vencimento: {{ c.vencimento_mensal or '—' }}
+        </div>
+        {% if c.vencimento_mensal %}
+        <div id="timer-{{ c.id }}" class="timer-badge">
+            <i class="fa-solid fa-clock"></i> Calculando...
+        </div>
+        <script>
+        (function() {
+            const venc = new Date('{{ c.vencimento_mensal }}T00:00:00');
+            const el   = document.getElementById('timer-{{ c.id }}');
+            function update() {
+                const diff = venc - new Date();
+                if (diff <= 0) {
+                    el.textContent = 'Vencido';
+                    el.style.background = 'rgba(224,82,82,.2)';
+                    return;
+                }
+                const days  = Math.floor(diff / 86400000);
+                const hours = Math.floor((diff % 86400000) / 3600000);
+                el.innerHTML = '<i class="fa-solid fa-clock"></i> Vence em ' + days + 'd ' + hours + 'h';
+            }
+            update();
+            setInterval(update, 60000);
+        })();
+        </script>
+        {% endif %}
+    </div>
+</div>
+{% endfor %}
+{% else %}
+<div class="adm-card">
+    <div class="empty-state">
+        <i class="fa-solid fa-file-contract"></i>
+        <p>Nenhum contrato registrado. Crie o primeiro contrato.</p>
+    </div>
+</div>
+{% endif %}
+
+<!-- Bloco de contato -->
+<div class="adm-card" style="margin-top:8px">
+    <div class="adm-card-header">
+        <span class="adm-card-title">Contato — MagnoDsg</span>
+    </div>
+    <div style="display:flex;gap:24px;flex-wrap:wrap;font-size:.87rem">
+        <div><span style="color:var(--rs-text-sec)">Desenvolvedor:</span> <strong>MagnoDsg</strong></div>
+        <div><span style="color:var(--rs-text-sec)">WhatsApp:</span> <strong>(82) 99999-0000</strong></div>
+        <div><span style="color:var(--rs-text-sec)">E-mail:</span> <strong>magnodsg@gmail.com</strong></div>
+        <div><span style="color:var(--rs-text-sec)">PIX:</span> <strong style="color:var(--rs-primary)">magnodsg@gmail.com</strong></div>
+    </div>
+</div>
+
+<!-- Modal novo contrato -->
+<div class="modal-overlay" id="modal-novo-contrato">
+    <div class="modal" style="max-width:420px">
+        <div class="modal-header">
+            <span class="modal-title">Novo Contrato</span>
+            <button class="modal-close" onclick="closeModal('modal-novo-contrato')"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form method="POST" action="{{ url_for('novo_contrato') }}">
+            <div class="form-group">
+                <label class="form-label">Titulo</label>
+                <input type="text" name="titulo" class="form-control" value="Contrato de Prestacao de Servicos">
+            </div>
+            <div class="form-grid col-2">
+                <div class="form-group">
+                    <label class="form-label">Valor setup (R$)</label>
+                    <input type="number" name="valor_setup" class="form-control" step="0.01" value="800">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Mensalidade (R$)</label>
+                    <input type="number" name="valor_mensal" class="form-control" step="0.01" value="80">
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Vencimento</label>
+                <input type="date" name="vencimento" class="form-control">
+            </div>
+            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px">
+                <button type="button" class="btn btn-ghost" onclick="closeModal('modal-novo-contrato')">Cancelar</button>
+                <button type="submit" class="btn btn-primary">Criar contrato</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function openModal(id)  { document.getElementById(id).classList.add('active'); }
+function closeModal(id) { document.getElementById(id).classList.remove('active'); }
+document.querySelectorAll('.modal-overlay').forEach(m => {
+    m.addEventListener('click', e => { if(e.target===m) m.classList.remove('active'); });
+});
+</script>
+{% endblock %}

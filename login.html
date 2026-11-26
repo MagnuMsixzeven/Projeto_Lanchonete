@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Acesso ao Sistema | Lanchonete Pro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <link rel="stylesheet" href="css/system.css">
+</head>
+<body data-page="login">
+  <div class="auth-shell">
+    <div class="auth-info">
+      <a href="index.html" class="back-link"><i class="fa-solid fa-arrow-left"></i> Voltar ao site</a>
+      <span class="eyebrow"><i class="fa-solid fa-burger"></i> Ambiente de teste</span>
+      <h1>Lanchonete Pro <span>& Delivery Max</span></h1>
+      <p class="auth-subtitle">Gerenciamento Profissional, intuitivo e automatizado de lanchonete.</p>
+      <p class="auth-copy">
+        Entre com um perfil de teste e navegue por um sistema funcional com <strong>salão</strong>, <strong>delivery</strong>,
+        <strong>caixa</strong> e <strong>gerência</strong>.
+      </p>
+
+      <div class="auth-highlights">
+        <div class="auth-highlight"><i class="fa-solid fa-table-cells-large"></i> Visualizar mesas livres e ocupadas</div>
+        <div class="auth-highlight"><i class="fa-solid fa-motorcycle"></i> Criar pedidos delivery e acompanhar status</div>
+        <div class="auth-highlight"><i class="fa-solid fa-cash-register"></i> Fechar contas no caixa e liberar mesas</div>
+      </div>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-card-top">
+        <strong>Entrar no sistema</strong>
+        <span>Perfis de demonstração</span>
+      </div>
+
+      <div class="demo-users">
+        <button type="button" class="demo-user" data-user="funcionario" data-pass="1234">
+          <i class="fa-solid fa-user"></i>
+          <div><strong>Atendente</strong><small>funcionario / 1234</small></div>
+        </button>
+        <button type="button" class="demo-user" data-user="cozinha" data-pass="1234">
+          <i class="fa-solid fa-kitchen-set"></i>
+          <div><strong>Cozinha</strong><small>cozinha / 1234</small></div>
+        </button>
+        <button type="button" class="demo-user" data-user="caixa" data-pass="1234">
+          <i class="fa-solid fa-cash-register"></i>
+          <div><strong>Caixa</strong><small>caixa / 1234</small></div>
+        </button>
+        <button type="button" class="demo-user" data-user="gerencia" data-pass="1234">
+          <i class="fa-solid fa-users"></i>
+          <div><strong>Gerencia</strong><small>gerencia / 1234</small></div>
+        </button>
+      </div>
+
+      <form id="loginForm" class="auth-form">
+        <div class="field">
+          <label>Usuário</label>
+          <input type="text" id="loginUser" placeholder="funcionario, cozinha, caixa ou gerencia" required>
+        </div>
+        <div class="field">
+          <label>Senha</label>
+          <input type="password" id="loginPass" placeholder="1234" required>
+        </div>
+        <div class="auth-error" id="loginError"></div>
+        <button type="submit" class="btn btn-accent wide">
+          <i class="fa-solid fa-right-to-bracket"></i> Acessar sistema
+        </button>
+      </form>
+
+      <div class="auth-footer-note">
+        Este ambiente é de <strong>teste funcional</strong> para apresentação comercial a clientes.
+      </div>
+    </div>
+  </div>
+
+  <script src="js/system.js"></script>
+</body>
+</html>
