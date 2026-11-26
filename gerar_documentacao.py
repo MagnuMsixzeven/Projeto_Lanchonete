@@ -75,7 +75,7 @@ story += [
         styles["ABNT"],
     ),
     Spacer(1, 2 * cm),
-    Paragraph("Cidade - Estado<br/>2026", styles["ABNT"]),
+    Paragraph("Porto Velho - RO<br/>2026", styles["ABNT"]),
     PageBreak(),
     Paragraph("SUMÁRIO", styles["TituloABNT"]),
     par("1 INTRODUÇÃO....................................................3"),
